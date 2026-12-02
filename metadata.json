@@ -1,0 +1,6 @@
+{
+  "name": "Silicio 93",
+  "description": "Simulador hardcore de desarrollo de videojuegos en pixel art 2D top-down con motor en Rust WebAssembly y economía en Lua.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

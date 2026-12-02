@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Pixelify Sans', sans-serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+  }
+
+  html, body, #root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    background-color: #11131a;
+    color: #eef1f7;
+  }
+}
+
+.font-pixel {
+  font-family: var(--font-display);
+  letter-spacing: 0.025em;
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.pixelated {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Estética de hardware retro sin desenfoques sobre canvas */
+.retro-panel {
+  background-color: rgba(20, 23, 33, 0.96);
+  border: 2px solid #353c52;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 12px 32px rgba(0, 0, 0, 0.65);
+}
+
+.retro-inset {
+  background-color: #12151e;
+  border: 2px solid #282e40;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.retro-btn-primary {
+  background-color: #d97706;
+  color: #11131a;
+  border: 2px solid #f59e0b;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 3px 0 #78350f;
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), background-color 120ms ease;
+}
+
+.retro-btn-primary:hover:not(:disabled) {
+  background-color: #f59e0b;
+}
+
+.retro-btn-primary:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 1px 0 #78350f;
+}
+
+.retro-btn-secondary {
+  background-color: #222738;
+  color: #e2e8f0;
+  border: 2px solid #3c445e;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 3px 0 #141722;
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), background-color 120ms ease, border-color 120ms ease;
+}
+
+.retro-btn-secondary:hover:not(:disabled) {
+  background-color: #2b3147;
+  border-color: #546084;
+}
+
+.retro-btn-secondary:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 0 #141722;
+}
