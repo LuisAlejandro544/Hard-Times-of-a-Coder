@@ -4,12 +4,14 @@
  */
 
 import React, { useState } from 'react';
-import { Monitor, Trash2, Volume2, VolumeX, X } from 'lucide-react';
+import { Maximize2, Minimize2, Monitor, Trash2, Volume2, VolumeX, X } from 'lucide-react';
 import type { GameSettings } from '../types/game';
 
 interface SettingsModalProps {
   settings: GameSettings;
   hasSavedGame: boolean;
+  isFullscreen?: boolean;
+  onToggleFullscreen?: () => void;
   onUpdateSettings: (next: GameSettings) => void;
   onDeleteSave: () => void;
   onClose: () => void;
@@ -18,6 +20,8 @@ interface SettingsModalProps {
 export const SettingsModal: React.FC<SettingsModalProps> = ({
   settings,
   hasSavedGame,
+  isFullscreen = false,
+  onToggleFullscreen,
   onUpdateSettings,
   onDeleteSave,
   onClose,
@@ -31,7 +35,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       aria-labelledby="settings-title"
       className="fixed inset-0 z-40 flex items-center justify-center bg-black/75 p-4"
     >
-      <div className="retro-panel w-full max-w-lg p-6 text-[#eef1f7]">
+      <div className="retro-panel max-h-[92vh] w-full max-w-lg overflow-y-auto p-6 text-[#eef1f7]">
         <div className="flex items-center justify-between border-b border-slate-700/80 pb-4">
           <h2 id="settings-title" className="font-pixel text-2xl font-bold text-amber-400">
             Configuraciones
@@ -141,6 +145,35 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               ))}
             </div>
           </div>
+
+          {/* Pantalla completa y horizontal */}
+          {onToggleFullscreen && (
+            <div className="retro-inset flex items-center justify-between gap-4 p-4">
+              <div className="flex items-start gap-3">
+                {isFullscreen ? (
+                  <Minimize2 className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
+                ) : (
+                  <Maximize2 className="mt-0.5 h-4 w-4 shrink-0 text-teal-400" aria-hidden="true" />
+                )}
+                <div>
+                  <p className="text-sm font-semibold">Pantalla completa y horizontal</p>
+                  <p className="text-xs text-slate-400">
+                    Oculta la barra de navegación y solicita orientación horizontal en móviles.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                data-testid="settings-fullscreen-btn"
+                onClick={onToggleFullscreen}
+                className={`px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap ${
+                  isFullscreen ? 'retro-btn-primary' : 'retro-btn-secondary'
+                }`}
+              >
+                {isFullscreen ? 'Activa' : 'Activar'}
+              </button>
+            </div>
+          )}
 
           {/* Borrar partida */}
           {hasSavedGame && (

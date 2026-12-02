@@ -12,6 +12,8 @@ import {
   ArrowRight,
   ArrowUp,
   Briefcase,
+  Maximize2,
+  Minimize2,
   Pause,
   Settings,
   Volume2,
@@ -27,6 +29,9 @@ interface GarageHudProps {
   nearbyStation: StationId | -1;
   hasOpenModal: boolean;
   isTouchDevice: boolean;
+  isPhone?: boolean;
+  isFullscreen?: boolean;
+  onToggleFullscreen?: () => void;
   onInteract: (station: StationId) => void;
   onTouchDir: (dir: 'up' | 'down' | 'left' | 'right', pressed: boolean) => void;
   onOpenPortfolio: () => void;
@@ -55,6 +60,9 @@ export const GarageHud: React.FC<GarageHudProps> = ({
   nearbyStation,
   hasOpenModal,
   isTouchDevice,
+  isPhone = false,
+  isFullscreen = false,
+  onToggleFullscreen,
   onInteract,
   onTouchDir,
   onOpenPortfolio,
@@ -212,6 +220,31 @@ export const GarageHud: React.FC<GarageHudProps> = ({
             )}
           </button>
 
+          {isPhone && onToggleFullscreen && (
+            <button
+              type="button"
+              tabIndex={-1}
+              data-testid="hud-fullscreen-btn"
+              onClick={(e) => {
+                e.currentTarget.blur();
+                onToggleFullscreen();
+              }}
+              aria-label={
+                isFullscreen
+                  ? 'Salir de pantalla completa'
+                  : 'Pantalla completa y modo horizontal'
+              }
+              title={isFullscreen ? 'Salir de pantalla completa' : 'Pantalla completa horizontal'}
+              className="retro-btn-secondary flex h-9 w-9 items-center justify-center sm:h-10 sm:w-10"
+            >
+              {isFullscreen ? (
+                <Minimize2 className="h-4 w-4 text-amber-300" aria-hidden="true" />
+              ) : (
+                <Maximize2 className="h-4 w-4 text-teal-400" aria-hidden="true" />
+              )}
+            </button>
+          )}
+
           <button
             type="button"
             tabIndex={-1}
@@ -271,7 +304,7 @@ export const GarageHud: React.FC<GarageHudProps> = ({
                 onPointerDown={() => onTouchDir('up', true)}
                 onPointerUp={() => onTouchDir('up', false)}
                 onPointerLeave={() => onTouchDir('up', false)}
-                className="retro-btn-secondary flex h-11 w-11 items-center justify-center"
+                className="retro-btn-secondary flex h-11 w-11 items-center justify-center [@media(max-height:440px)]:h-9 [@media(max-height:440px)]:w-9"
               >
                 <ArrowUp className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -282,7 +315,7 @@ export const GarageHud: React.FC<GarageHudProps> = ({
                 onPointerDown={() => onTouchDir('left', true)}
                 onPointerUp={() => onTouchDir('left', false)}
                 onPointerLeave={() => onTouchDir('left', false)}
-                className="retro-btn-secondary flex h-11 w-11 items-center justify-center"
+                className="retro-btn-secondary flex h-11 w-11 items-center justify-center [@media(max-height:440px)]:h-9 [@media(max-height:440px)]:w-9"
               >
                 <ArrowLeft className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -292,7 +325,7 @@ export const GarageHud: React.FC<GarageHudProps> = ({
                 onPointerDown={() => onTouchDir('down', true)}
                 onPointerUp={() => onTouchDir('down', false)}
                 onPointerLeave={() => onTouchDir('down', false)}
-                className="retro-btn-secondary flex h-11 w-11 items-center justify-center"
+                className="retro-btn-secondary flex h-11 w-11 items-center justify-center [@media(max-height:440px)]:h-9 [@media(max-height:440px)]:w-9"
               >
                 <ArrowDown className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -302,7 +335,7 @@ export const GarageHud: React.FC<GarageHudProps> = ({
                 onPointerDown={() => onTouchDir('right', true)}
                 onPointerUp={() => onTouchDir('right', false)}
                 onPointerLeave={() => onTouchDir('right', false)}
-                className="retro-btn-secondary flex h-11 w-11 items-center justify-center"
+                className="retro-btn-secondary flex h-11 w-11 items-center justify-center [@media(max-height:440px)]:h-9 [@media(max-height:440px)]:w-9"
               >
                 <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </button>

@@ -54,6 +54,25 @@ La aplicación queda disponible en `http://localhost:3000`.
 | Comando | Descripción |
 | :--- | :--- |
 | `npm run dev` | Inicia Vite en el puerto `3000` |
-| `npm run lint` | Verifica tipos con `tsc --noEmit` |
+- `npm run lint` | Verifica tipos con `tsc --noEmit` |
 | `npm run build` | Genera la compilación de producción en `dist/` |
-| `npx tsx --test src/engine/gameLogic.test.ts src/engine/luaVm.test.ts` | Ejecuta la suite de pruebas unitarias de lógica, competencia y Lua WASM |
+| `npx tsx --test src/engine/gameLogic.test.ts src/engine/luaVm.test.ts src/engine/mobileViewport.test.ts` | Ejecuta la suite de pruebas unitarias de lógica, competencia, Lua WASM y detección móvil |
+
+## Experiencia Móvil (Modo Horizontal y Pantalla Completa)
+
+- Al abrir el juego desde un teléfono en vertical, se muestra una recomendación automática (**Modo horizontal recomendado**) con un botón para activar **pantalla completa** (ocultando la barra de navegación mediante `navigationUI: 'hide'`) y solicitar **orientación horizontal (`landscape`)**.
+- También puedes alternar pantalla completa y modo horizontal en cualquier momento desde **Configuraciones** o mediante el botón superior del HUD en teléfonos.
+
+## Despliegue Manual en Cloudflare Pages (GitHub Actions)
+
+El repositorio incluye el workflow **estrictamente manual** `.github/workflows/deploy-cloudflare-pages.yml` (`workflow_dispatch`):
+
+1. Descarga todo el repositorio e instala Rust (`wasm32-unknown-unknown`) y Node.js 22.
+2. Compila `rust-engine/src/lib.rs` -> `public/wasm/garage_engine.wasm` y sincroniza `glue.wasm` desde `wasmoon`.
+3. Ejecuta las pruebas unitarias, `npm run lint` y `npm run build`.
+4. Publica `dist/` en **Cloudflare Pages** mediante `cloudflare/wrangler-action@v4`.
+
+Requiere configurar en **GitHub Secrets** (`Settings -> Secrets and variables -> Actions`):
+- `CLOUDFLARE_API_TOKEN` (token con permiso *Account -> Cloudflare Pages -> Edit*)
+- `CLOUDFLARE_ACCOUNT_ID`
+- `CLOUDFLARE_PROJECT_NAME` (opcional si prefieres escribirlo al ejecutar manualmente el workflow)

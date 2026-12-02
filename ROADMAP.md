@@ -14,6 +14,8 @@ Hoja de ruta técnica y de diseño para la evolución de **Hard Times of a Coder
 - [x] Cuota de mercado dinámica, orgánica e irrepetible en cada partida entre **PC (MS-DOS 386)** y **Gobodore 64** (`src/engine/marketShare.ts`), con gráfica histórica y noticias de liderazgo.
 - [x] Competencia viva de 6 estudios ficticios con logotipos SVG propios, lanzamientos periódicos e hitos históricos por año/mes real.
 - [x] Ventas día a día con barra semanal (0..7 días), liquidación económica cada 7 días, historial estadístico y permanencia en tiendas proporcional a la puntuación.
+- [x] Detección automática de teléfonos en vertical con aviso de modo horizontal, botón de pantalla completa (`navigationUI: 'hide'`) y rotación horizontal automática.
+- [x] Pipeline manual en GitHub Actions (`.github/workflows/deploy-cloudflare-pages.yml`) que compila Rust WASM + Vite y despliega en Cloudflare Pages.
 
 ## Fase 1 · Profundidad del Estudio y Distribución de Época (Corto Plazo)
 

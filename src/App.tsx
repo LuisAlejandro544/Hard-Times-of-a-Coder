@@ -14,6 +14,7 @@ import { CharacterCreator } from './components/CharacterCreator';
 import { GarageHud } from './components/GarageHud';
 import { IntroCutscene } from './components/IntroCutscene';
 import { LoadingScreen } from './components/LoadingScreen';
+import { MobileOrientationModal } from './components/MobileOrientationModal';
 import { PcWorkstationModal, type PcTab } from './components/PcWorkstationModal';
 import { ReviewResultsModal } from './components/ReviewResultsModal';
 import { SettingsModal } from './components/SettingsModal';
@@ -32,6 +33,13 @@ import {
   tickRealTimeDevelopment,
 } from './engine/gameLogic';
 import { sharedLuaVm } from './engine/luaVm';
+import {
+  detectPhoneViewport,
+  enterFullscreenAndLandscape,
+  exitFullscreenMode,
+  isDocumentFullscreen,
+  type PhoneViewportInfo,
+} from './engine/mobileViewport';
 import { sharedRustEngine } from './engine/rustEngine';
 import {
   DEFAULT_SETTINGS,
@@ -82,6 +90,14 @@ export default function App() {
   const [seatedAtPc, setSeatedAtPc] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [isTouchDevice, setIsTouchDevice] = useState(false);
+  const [phoneViewport, setPhoneViewport] = useState<PhoneViewportInfo>({
+    isPhone: false,
+    isPortrait: false,
+    isLandscape: true,
+    shouldRecommendLandscape: false,
+  });
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [dismissedOrientationPrompt, setDismissedOrientationPrompt] = useState(false);
 
   const screenRef = useRef<ScreenState>(screen);
   const settingsRef = useRef<GameSettings>(settings);
@@ -115,15 +131,33 @@ export default function App() {
     saveSettings(settings);
   }, [settings]);
 
-  // Detectar soporte táctil / pantalla estrecha
+  // Detectar soporte táctil, orientación de teléfono y estado de pantalla completa
   useEffect(() => {
-    const checkTouch = () => {
+    const syncViewportState = () => {
       const hasTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
-      setIsTouchDevice(hasTouch || window.innerWidth < 768);
+      const coarsePointer = window.matchMedia?.('(pointer: coarse)')?.matches ?? false;
+      const vp = detectPhoneViewport({
+        width: window.innerWidth,
+        height: window.innerHeight,
+        hasTouch,
+        coarsePointer,
+        userAgent: navigator.userAgent,
+      });
+      setPhoneViewport(vp);
+      setIsTouchDevice(hasTouch || vp.isPhone || window.innerWidth < 768);
+      setIsFullscreen(isDocumentFullscreen());
     };
-    checkTouch();
-    window.addEventListener('resize', checkTouch);
-    return () => window.removeEventListener('resize', checkTouch);
+    syncViewportState();
+    window.addEventListener('resize', syncViewportState);
+    window.addEventListener('orientationchange', syncViewportState);
+    document.addEventListener('fullscreenchange', syncViewportState);
+    document.addEventListener('webkitfullscreenchange', syncViewportState);
+    return () => {
+      window.removeEventListener('resize', syncViewportState);
+      window.removeEventListener('orientationchange', syncViewportState);
+      document.removeEventListener('fullscreenchange', syncViewportState);
+      document.removeEventListener('webkitfullscreenchange', syncViewportState);
+    };
   }, []);
 
   // Sincronizar document.body.dataset.state para verificación automatizada
@@ -150,6 +184,19 @@ export default function App() {
     const t = setTimeout(() => setToastMsg(null), 3200);
     return () => clearTimeout(t);
   }, [toastMsg]);
+
+  const handleToggleFullscreen = useCallback(async () => {
+    audioSynth.playClick();
+    if (isDocumentFullscreen()) {
+      await exitFullscreenMode();
+      setIsFullscreen(false);
+      showToast('Saliste de pantalla completa.');
+      return;
+    }
+    const res = await enterFullscreenAndLandscape();
+    setIsFullscreen(isDocumentFullscreen());
+    showToast(res.message);
+  }, [showToast]);
 
   // Arranque del motor Rust WASM y la VM Lua WASM
   const bootEngines = useCallback(async () => {
@@ -768,6 +815,9 @@ export default function App() {
             ) || screen === 'PAUSED'
           }
           isTouchDevice={isTouchDevice}
+          isPhone={phoneViewport.isPhone}
+          isFullscreen={isFullscreen}
+          onToggleFullscreen={handleToggleFullscreen}
           onInteract={handleInteractStation}
           onTouchDir={(dir, pressed) => {
             keysRef.current[dir] = pressed;
@@ -936,6 +986,8 @@ export default function App() {
         <SettingsModal
           settings={settings}
           hasSavedGame={Boolean(savedPreview)}
+          isFullscreen={isFullscreen}
+          onToggleFullscreen={handleToggleFullscreen}
           onUpdateSettings={(next) => {
             audioSynth.playClick();
             setSettings(next);
@@ -952,6 +1004,20 @@ export default function App() {
           }}
         />
       )}
+
+      {/* Recomendación automática de modo horizontal y pantalla completa en teléfonos */}
+      {phoneViewport.shouldRecommendLandscape &&
+        !dismissedOrientationPrompt &&
+        screen !== 'BOOT_LOADING' &&
+        screen !== 'ENTERING_GARAGE' && (
+          <MobileOrientationModal
+            onDismiss={() => {
+              audioSynth.playClick();
+              setDismissedOrientationPrompt(true);
+            }}
+            onFeedback={showToast}
+          />
+        )}
 
       {/* Modal de Game Over */}
       {screen === 'GAME_OVER' && game && (

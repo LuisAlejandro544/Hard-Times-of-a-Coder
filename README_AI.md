@@ -11,7 +11,7 @@ npm run dev
 
 - URL local: `http://localhost:3000`
 - Modo de prueba rápida sin menú: `http://localhost:3000/?autostart=1`
-- Tests unitarios: `npx tsx --test src/engine/gameLogic.test.ts src/engine/luaVm.test.ts`
+- Tests unitarios: `npx tsx --test src/engine/gameLogic.test.ts src/engine/luaVm.test.ts src/engine/mobileViewport.test.ts`
 - Validación de tipos y build: `npm run lint && npm run build`
 
 ## Puntos de Entrada Clave
@@ -25,15 +25,18 @@ npm run dev
 | Estudios competidores, hitos históricos y lanzamientos | `src/engine/competitors.ts` |
 | Logotipos SVG de los competidores | `src/components/CompetitorLogo.tsx` |
 | Habilidades, duración de fases por Velocidad, calendario real y cobro semanal | `src/engine/gameLogic.ts` |
+| Detección de teléfono, giro horizontal y pantalla completa | `src/engine/mobileViewport.ts` y `src/components/MobileOrientationModal.tsx` |
 | Reparto de puntos de habilidad o creador pixel art | `src/components/CharacterCreator.tsx` |
 | Cinemática pixel art de introducción (lore) | `src/components/IntroCutscene.tsx` |
 | Alcance Indie/Pequeño, motores Red 93, competencia, historial y gráfica de mercado | `src/components/PcWorkstationModal.tsx` y `src/components/CompetitionPanel.tsx` |
 | Selección de porcentajes y tecnologías por fase | `src/components/StageConfigModal.tsx` |
 | Panel en vivo frente a la PC | `src/components/ActiveDevOverlay.tsx` |
 | Orquestación general y bucles `rAF` / tiempo real | `src/App.tsx` |
+| Compilación y despliegue manual en Cloudflare Pages | `.github/workflows/deploy-cloudflare-pages.yml` |
 
 ## Detalles que Suelen Causar Errores
 
 - **Lua WASM en Node vs Navegador**: En navegador `TycoonLuaVm.init('/wasm/glue.wasm')` requiere la ruta pública explícita; en tests Node (`luaVm.test.ts`), `new LuaFactory()` sin argumentos carga el WASM interno de `wasmoon`.
 - **Sincronización de `StageConfigModal`**: Debe llevar `key` único por proyecto y número de fase (`stage-${id}-${pendingStage}`) en `App.tsx`.
 - **Compatibilidad de Guardado**: `storage.ts` guarda `version: 5` y migra partidas `v4` hidratando `marketSeed`, `platformShares` y `platformShareHistory`. Si agregas campos obligatorios al estado guardado, incrementa la versión o provee valores por defecto al cargar.
+- **Dependencias en GitHub Actions**: El repositorio usa `bun.lock` y no `package-lock.json`; por eso el workflow debe usar `npm install` (no `npm ci`) y mantenerse exclusivamente bajo `workflow_dispatch`.

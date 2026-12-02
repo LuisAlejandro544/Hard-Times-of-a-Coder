@@ -1,0 +1,89 @@
+# Workflow de compilación y despliegue manual de Hard Times of a Coder en Cloudflare Pages.
+# Se ejecuta únicamente de forma manual (workflow_dispatch) para:
+# 1. Descargar todo el repositorio.
+# 2. Instalar Rust (target wasm32-unknown-unknown) y compilar rust-engine/src/lib.rs -> public/wasm/garage_engine.wasm.
+# 3. Instalar dependencias Node, sincronizar glue.wasm, correr pruebas unitarias, verificar tipos y compilar dist/.
+# 4. Subir dist/ a Cloudflare Pages mediante cloudflare/wrangler-action@v4.
+
+name: Compilar y publicar en Cloudflare Pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      project_name:
+        description: 'Nombre del proyecto en Cloudflare Pages (opcional si ya configuraste CLOUDFLARE_PROJECT_NAME en Secrets)'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  deployments: write
+
+jobs:
+  build_and_deploy:
+    name: Compilar WASM + Web y subir a Cloudflare Pages
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar proyecto completo
+        uses: actions/checkout@v4
+
+      - name: Instalar Rust estable con soporte WebAssembly
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Descargar dependencias de Node.js
+        run: npm install --no-audit --no-fund
+
+      - name: Compilar motor pixel art Rust WASM y sincronizar Lua WASM
+        run: |
+          mkdir -p public/wasm
+          cp node_modules/wasmoon/dist/glue.wasm public/wasm/glue.wasm
+          rustc --edition 2024 --crate-type cdylib -O --target wasm32-unknown-unknown rust-engine/src/lib.rs -o public/wasm/garage_engine.wasm
+          ls -lh public/wasm
+
+      - name: Ejecutar pruebas unitarias
+        run: npx tsx --test src/engine/gameLogic.test.ts src/engine/luaVm.test.ts src/engine/mobileViewport.test.ts
+
+      - name: Verificar tipos TypeScript y compilar bundle web
+        run: |
+          npm run lint
+          npm run build
+
+      - name: Validar Secrets y resolver nombre del proyecto
+        id: cf-config
+        shell: bash
+        env:
+          INPUT_PROJECT: ${{ inputs.project_name }}
+          SECRET_PROJECT: ${{ secrets.CLOUDFLARE_PROJECT_NAME }}
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CF_TOKEN" ]; then
+            echo "::error::Falta el secret CLOUDFLARE_API_TOKEN en GitHub Secrets."
+            exit 1
+          fi
+          if [ -z "$CF_ACCOUNT" ]; then
+            echo "::error::Falta el secret CLOUDFLARE_ACCOUNT_ID en GitHub Secrets."
+            exit 1
+          fi
+          PROJECT="${INPUT_PROJECT:-$SECRET_PROJECT}"
+          if [ -z "$PROJECT" ]; then
+            echo "::error::Falta el nombre del proyecto. Configura el secret CLOUDFLARE_PROJECT_NAME o escríbelo al lanzar el workflow manualmente."
+            exit 1
+          fi
+          echo "project_name=$PROJECT" >> "$GITHUB_OUTPUT"
+
+      - name: Subir dist/ a Cloudflare Pages
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=${{ steps.cf-config.outputs.project_name }} --branch=${{ github.ref_name }}
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}

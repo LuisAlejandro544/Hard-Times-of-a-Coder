@@ -19,7 +19,7 @@ Instrucciones obligatorias para cualquier agente o colaborador automatizado que 
 
 1. Ejecutar pruebas unitarias:
    ```bash
-   npx tsx --test src/engine/gameLogic.test.ts src/engine/luaVm.test.ts
+   npx tsx --test src/engine/gameLogic.test.ts src/engine/luaVm.test.ts src/engine/mobileViewport.test.ts
    ```
 2. Verificar compilación TypeScript y bundle Vite:
    ```bash

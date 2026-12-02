@@ -26,7 +26,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   return (
     <div
       data-testid="title-screen"
-      className="fixed inset-0 z-20 flex flex-col justify-between p-6 sm:p-10 md:p-14"
+      className="fixed inset-0 z-20 flex flex-col justify-between overflow-y-auto p-6 sm:p-10 md:p-14 [@media(max-height:480px)]:p-4"
       style={{
         background:
           'linear-gradient(95deg, rgba(14, 16, 24, 0.92) 0%, rgba(14, 16, 24, 0.72) 48%, rgba(14, 16, 24, 0.25) 100%)',
@@ -47,17 +47,20 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           </span>
         </div>
 
-        <h1 className="font-pixel mt-4 text-4xl font-bold tracking-tight text-white sm:text-5xl md:text-6xl">
+        <h1 className="font-pixel mt-4 text-4xl font-bold tracking-tight text-white sm:text-5xl md:text-6xl [@media(max-height:480px)]:mt-2 [@media(max-height:480px)]:text-3xl">
           HARD TIMES OF A CODER
         </h1>
-        <p className="mt-3 max-w-md text-base leading-relaxed text-slate-300">
+        <p className="mt-3 max-w-md text-base leading-relaxed text-slate-300 [@media(max-height:480px)]:mt-1.5 [@media(max-height:480px)]:text-xs">
           Comienza desde tu garaje en la era del PC-DOS, el Gobodore 64 y los
           primeros días de la Web. Diseña con criterio, controla la memoria y
           sobrevive a la crítica especializada.
         </p>
 
         {/* Acciones principales del menú */}
-        <nav aria-label="Menú principal" className="mt-8 flex max-w-sm flex-col gap-3">
+        <nav
+          aria-label="Menú principal"
+          className="mt-8 flex max-w-sm flex-col gap-3 [@media(max-height:480px)]:mt-3 [@media(max-height:480px)]:gap-2"
+        >
           <button
             type="button"
             disabled={!savedGame}

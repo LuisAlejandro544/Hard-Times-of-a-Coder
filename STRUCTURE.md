@@ -4,7 +4,10 @@ Descripción completa del árbol de archivos del proyecto y la responsabilidad d
 
 ```text
 /
-├── index.html                  # Entrada HTML, fuentes y metadatos SEO de Hard Times of a Coder
+├── .github/
+│   └── workflows/
+│       └── deploy-cloudflare-pages.yml  # Action manual (workflow_dispatch): compila Rust WASM + Vite y sube dist/ a Cloudflare Pages
+├── index.html                  # Entrada HTML, fuentes, viewport-fit=cover y metadatos SEO de Hard Times of a Coder
 ├── metadata.json               # Manifiesto de metadatos del entorno
 ├── package.json                # Scripts (dev, build, lint) y dependencias (react, wasmoon, lucide-react)
 ├── vite.config.ts              # Configuración Vite + Tailwind v4
@@ -36,24 +39,27 @@ Descripción completa del árbol de archivos del proyecto y la responsabilidad d
     │   ├── marketShare.ts      # Simulación orgánica por semilla de cuota de mercado entre PC-DOS 386 y Gobodore 64
     │   ├── competitors.ts      # 6 estudios rivales ficticios, eventos históricos por fecha real y lanzamientos periódicos
     │   ├── gameLogic.ts        # Lógica pura: reparto de habilidades, duración de fases por complejidad/Velocidad, calendario real y cobro semanal
+    │   ├── mobileViewport.ts   # Detección de teléfono móvil, pantalla completa (`navigationUI: 'hide'`) y bloqueo a horizontal
     │   ├── storage.ts          # Lectura/escritura de partidas (v5 retrocompatible con v4) y ajustes en `localStorage`
     │   ├── audioSynth.ts       # Sintetizador Web Audio para tecleo, café, descanso, confirmaciones y fanfarrias
     │   ├── gameLogic.test.ts   # Pruebas unitarias de habilidades, fases, calendario real, cuotas dinámicas, ventas y competencia
-    │   └── luaVm.test.ts       # Pruebas unitarias de determinismo, longevidad, cuotas dinámicas y ventas diarias en Lua WASM
+    │   ├── luaVm.test.ts       # Pruebas unitarias de determinismo, longevidad, cuotas dinámicas y ventas diarias en Lua WASM
+    │   └── mobileViewport.test.ts # Pruebas unitarias de detección de teléfono vertical/horizontal vs escritorio/tableta
     │
     └── components/
         ├── LoadingScreen.tsx       # Pantalla de carga inicial y transición al garaje
         ├── TitleScreen.tsx         # Menú principal (Continuar partida, Nueva partida, Configuraciones)
+        ├── MobileOrientationModal.tsx # Aviso en teléfonos verticales con botón de giro a horizontal y pantalla completa
         ├── CharacterCreator.tsx    # Paso 1: nombres, especialidad y reparto de puntos de habilidad; Paso 2: avatar Rust WASM
         ├── IntroCutscene.tsx       # Cinemática pixel art de 4 escenas sobre canvas 240x135 narrando el lore inicial
-        ├── GarageHud.tsx           # HUD superior (fecha completa, fondos, energía, barra diaria de ventas), `[E]` y cruceta táctil
+        ├── GarageHud.tsx           # HUD superior (fecha completa, fondos, energía, barra diaria de ventas, botón fullscreen móvil), `[E]` y cruceta táctil
         ├── CompetitorLogo.tsx      # Logotipos SVG propios para los 6 estudios competidores ficticios
         ├── CompetitionPanel.tsx    # Pestaña modular de Competencia, rankings, hitos históricos y boletín de noticias
         ├── PcWorkstationModal.tsx  # Estación de PC: Crear juego (Indie/Pequeño + canales), Motores Red 93, Competencia, Historial y Mercado
         ├── StageConfigModal.tsx    # Asignación de porcentajes por fase (100%), módulos y estimación dinámica en días
         ├── ActiveDevOverlay.tsx    # Panel en vivo frente a la PC: fecha real, días de fase, Velocidad, Diseño/Tec, descanso y velocidades
         ├── ReviewResultsModal.tsx  # Informe de estreno en tiendas con carátula Rust WASM, potencial diario, vida estimada y 4 críticas
-        ├── SettingsModal.tsx       # Ajustes de volumen, silencio, scanlines CRT, controles táctiles y borrado de guardado
+        ├── SettingsModal.tsx       # Ajustes de volumen, silencio, scanlines CRT, pantalla completa, controles táctiles y borrado de guardado
         └── StationModals.tsx       # Modales de Sofá (siesta 1 día / descanso 3 días), Pizarra, Pausa y Bancarrota
 ```
 
