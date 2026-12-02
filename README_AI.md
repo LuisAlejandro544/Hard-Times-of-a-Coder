@@ -5,7 +5,7 @@ Resumen operativo para arrancar, entender y modificar **Hard Times of a Coder** 
 ## Puesta en Marcha Inmediata
 
 ```bash
-npm install
+bun install
 npm run dev
 ```
 
@@ -39,4 +39,4 @@ npm run dev
 - **Lua WASM en Node vs Navegador**: En navegador `TycoonLuaVm.init('/wasm/glue.wasm')` requiere la ruta pública explícita; en tests Node (`luaVm.test.ts`), `new LuaFactory()` sin argumentos carga el WASM interno de `wasmoon`.
 - **Sincronización de `StageConfigModal`**: Debe llevar `key` único por proyecto y número de fase (`stage-${id}-${pendingStage}`) en `App.tsx`.
 - **Compatibilidad de Guardado**: `storage.ts` guarda `version: 5` y migra partidas `v4` hidratando `marketSeed`, `platformShares` y `platformShareHistory`. Si agregas campos obligatorios al estado guardado, incrementa la versión o provee valores por defecto al cargar.
-- **Dependencias en GitHub Actions**: El repositorio usa `bun.lock` y no `package-lock.json`; por eso el workflow debe usar `npm install` (no `npm ci`) y mantenerse exclusivamente bajo `workflow_dispatch`.
+- **Dependencias en GitHub Actions**: El repositorio usa `bun.lock` y no `package-lock.json` (`npm install` falla con `ERESOLVE` entre `vite@8` y `esbuild@0.25`); por eso el workflow usa `oven-sh/setup-bun@v2` + `bun install --frozen-lockfile` y se mantiene exclusivamente bajo `workflow_dispatch`.

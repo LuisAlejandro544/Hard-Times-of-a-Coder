@@ -39,13 +39,15 @@ El núcleo gráfico, la física de colisiones del garaje y las carátulas pixel 
 
 ## Requisitos e Instalación
 
-- **Node.js** `22+`
+- **Bun** `1.x` (gestor principal definido por `bun.lock`) y **Node.js** `22+`
 - **Rust** (`rustup` + target `wasm32-unknown-unknown`, opcional si solo modificas TypeScript)
 
 ```bash
-npm install
+bun install
 npm run dev
 ```
+
+*(Si prefieres usar `npm`, ejecuta `npm install --legacy-peer-deps` por la diferencia de `peerOptional` entre `vite` 8 y `esbuild` 0.25).*
 
 La aplicación queda disponible en `http://localhost:3000`.
 
@@ -54,7 +56,7 @@ La aplicación queda disponible en `http://localhost:3000`.
 | Comando | Descripción |
 | :--- | :--- |
 | `npm run dev` | Inicia Vite en el puerto `3000` |
-- `npm run lint` | Verifica tipos con `tsc --noEmit` |
+| `npm run lint` | Verifica tipos con `tsc --noEmit` |
 | `npm run build` | Genera la compilación de producción en `dist/` |
 | `npx tsx --test src/engine/gameLogic.test.ts src/engine/luaVm.test.ts src/engine/mobileViewport.test.ts` | Ejecuta la suite de pruebas unitarias de lógica, competencia, Lua WASM y detección móvil |
 
@@ -67,12 +69,12 @@ La aplicación queda disponible en `http://localhost:3000`.
 
 El repositorio incluye el workflow **estrictamente manual** `.github/workflows/deploy-cloudflare-pages.yml` (`workflow_dispatch`):
 
-1. Descarga todo el repositorio e instala Rust (`wasm32-unknown-unknown`) y Node.js 22.
+1. Descarga todo el repositorio, instala Rust (`wasm32-unknown-unknown`), Node.js 22 y Bun (`bun install --frozen-lockfile` usando `bun.lock`).
 2. Compila `rust-engine/src/lib.rs` -> `public/wasm/garage_engine.wasm` y sincroniza `glue.wasm` desde `wasmoon`.
 3. Ejecuta las pruebas unitarias, `npm run lint` y `npm run build`.
 4. Publica `dist/` en **Cloudflare Pages** mediante `cloudflare/wrangler-action@v4`.
 
 Requiere configurar en **GitHub Secrets** (`Settings -> Secrets and variables -> Actions`):
-- `CLOUDFLARE_API_TOKEN` (token con permiso *Account -> Cloudflare Pages -> Edit*)
+- `CLOUDFLARE_API_TOKEN` (permiso *Account -> Cloudflare Pages -> Edit*). Puedes generarlo en 1 clic usando esta [plantilla pre-rellenada de token en Cloudflare](https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=%5B%7B%22key%22%3A%22pages%22%2C%22type%22%3A%22edit%22%7D%5D&accountId=%2A&zoneId=all&name=Hard%20Times%20Pages%20Deploy).
 - `CLOUDFLARE_ACCOUNT_ID`
 - `CLOUDFLARE_PROJECT_NAME` (opcional si prefieres escribirlo al ejecutar manualmente el workflow)

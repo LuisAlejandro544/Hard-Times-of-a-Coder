@@ -38,8 +38,18 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Descargar dependencias de Node.js
-        run: npm install --no-audit --no-fund
+      - name: Configurar Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Descargar dependencias del proyecto
+        run: |
+          if [ -f bun.lock ]; then
+            bun install --frozen-lockfile
+          else
+            bun install
+          fi
 
       - name: Compilar motor pixel art Rust WASM y sincronizar Lua WASM
         run: |
