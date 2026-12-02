@@ -104,33 +104,38 @@ export const StageConfigModal: React.FC<StageConfigModalProps> = ({
       aria-modal="true"
       aria-labelledby="stage-config-title"
       data-testid={`stage-config-modal-${stageNumber}`}
-      className="fixed inset-0 z-40 flex items-center justify-center bg-black/75 p-3 sm:p-6"
+      className="fixed inset-0 z-40 flex items-center justify-center bg-black/75 p-2 sm:p-5"
     >
-      <div className="retro-panel flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden text-[#eef1f7]">
+      <div className="retro-panel flex max-h-[94dvh] w-full max-w-3xl flex-col overflow-hidden text-[#eef1f7]">
         {/* Cabecera */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-slate-700 bg-[#171b27] px-5 py-4">
-          <div>
-            <p className="text-xs font-semibold text-amber-400">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-slate-700 bg-[#171b27] px-3.5 py-2.5 sm:gap-3 sm:px-5 sm:py-4">
+          <div className="min-w-0">
+            <p className="truncate text-[11px] font-semibold text-amber-400 sm:text-xs">
               {project.title} · {scopeDef.name} · {PLATFORMS[project.platform].name} ·{' '}
               {GENRES[project.genre].name} · <span className="text-teal-300">{engine.name}</span>
             </p>
-            <h2 id="stage-config-title" className="font-pixel text-2xl font-bold text-white">
+            <h2
+              id="stage-config-title"
+              className="font-pixel text-lg font-bold text-white sm:text-2xl"
+            >
               {stageMeta.stageTitle}
             </h2>
           </div>
 
-          <div className="retro-inset px-3.5 py-2 text-right">
-            <span className="block text-[10px] uppercase text-slate-400">Reparto de fase</span>
-            <span className="font-mono-num text-base font-bold text-teal-300">
+          <div className="retro-inset shrink-0 px-2.5 py-1 text-right sm:px-3.5 sm:py-2">
+            <span className="block text-[9px] uppercase text-slate-400 sm:text-[10px]">
+              Reparto de fase
+            </span>
+            <span className="font-mono-num text-xs font-bold text-teal-300 sm:text-base">
               {totalStagePct}% / 100%
             </span>
           </div>
         </div>
 
-        <div className="flex-1 space-y-5 overflow-y-auto p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+        <div className="flex-1 space-y-3.5 overflow-y-auto p-3 sm:space-y-5 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300 sm:text-xs">
             <p>{stageMeta.stageDesc}</p>
-            <div className="flex items-center gap-4 font-mono-num">
+            <div className="flex items-center gap-3 font-mono-num sm:gap-4">
               <span className="flex items-center gap-1 text-teal-300">
                 <Cpu className="h-3.5 w-3.5" aria-hidden="true" />
                 Tec: {Math.round(project.techPoints)}
@@ -143,7 +148,7 @@ export const StageConfigModal: React.FC<StageConfigModalProps> = ({
           </div>
 
           {/* Sliders de los 3 pilares de la fase actual */}
-          <div className="space-y-3">
+          <div className="space-y-2.5 sm:space-y-3">
             {stageMeta.items.map((item) => {
               const pct = draft[item.key];
               const lvl = percentToLevel(pct);
@@ -156,43 +161,45 @@ export const StageConfigModal: React.FC<StageConfigModalProps> = ({
                     : '+Tec y +Diseño';
 
               return (
-                <div key={item.key} className="retro-inset p-3.5">
+                <div key={item.key} className="retro-inset p-2.5 sm:p-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-bold text-white">{item.label}</span>
-                        <span className={`border px-2 py-0.5 text-[11px] font-semibold ${badge.cls}`}>
+                        <span className="text-xs font-bold text-white sm:text-sm">
+                          {item.label}
+                        </span>
+                        <span className={`border px-1.5 py-0.5 text-[10px] font-semibold sm:px-2 sm:text-[11px] ${badge.cls}`}>
                           {badge.label}
                         </span>
                       </div>
-                      <p className="mt-0.5 text-xs text-slate-400">
+                      <p className="mt-0.5 text-[11px] text-slate-400 sm:text-xs">
                         {item.hint} · <span className="text-slate-300">{focusLabel}</span>
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5 sm:gap-2">
                       <button
                         type="button"
                         onClick={() => handleSetPercent(item.key, 15)}
-                        className="retro-btn-secondary px-2 py-1 text-[11px] font-semibold"
+                        className="retro-btn-secondary px-2 py-1 text-[10px] font-semibold sm:text-[11px]"
                       >
                         Menos
                       </button>
                       <button
                         type="button"
                         onClick={() => handleSetPercent(item.key, 35)}
-                        className="retro-btn-secondary px-2 py-1 text-[11px] font-semibold"
+                        className="retro-btn-secondary px-2 py-1 text-[10px] font-semibold sm:text-[11px]"
                       >
                         Medio
                       </button>
                       <button
                         type="button"
                         onClick={() => handleSetPercent(item.key, 50)}
-                        className="retro-btn-secondary px-2 py-1 text-[11px] font-semibold"
+                        className="retro-btn-secondary px-2 py-1 text-[10px] font-semibold sm:text-[11px]"
                       >
                         Más
                       </button>
-                      <span className="font-mono-num ml-1 w-11 text-right text-base font-bold text-amber-300">
+                      <span className="font-mono-num ml-1 w-10 text-right text-sm font-bold text-amber-300 sm:w-11 sm:text-base">
                         {pct}%
                       </span>
                     </div>
@@ -206,7 +213,7 @@ export const StageConfigModal: React.FC<StageConfigModalProps> = ({
                     step={5}
                     value={pct}
                     onChange={(e) => handleSetPercent(item.key, Number(e.target.value))}
-                    className="mt-2.5 h-2 w-full cursor-pointer accent-amber-500"
+                    className="mt-2 h-2 w-full cursor-pointer accent-amber-500 sm:mt-2.5"
                   />
                 </div>
               );
@@ -214,17 +221,17 @@ export const StageConfigModal: React.FC<StageConfigModalProps> = ({
           </div>
 
           {/* Módulos de tecnología de la época compatibles con el motor */}
-          <div className="space-y-2.5 border-t border-slate-700/80 pt-4">
+          <div className="space-y-2 border-t border-slate-700/80 pt-3 sm:space-y-2.5 sm:pt-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-teal-300">
+              <h3 className="text-[11px] font-bold uppercase tracking-wider text-teal-300 sm:text-xs">
                 Tecnologías de {engine.name} para esta fase
               </h3>
-              <span className="font-mono-num text-[11px] text-slate-400">
-                Complejidad extra suma días · Velocidad ({speedSkill}) acelera
+              <span className="font-mono-num text-[10px] text-slate-400 sm:text-[11px]">
+                Complejidad suma días · Velocidad ({speedSkill}) acelera
               </span>
             </div>
 
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-2.5">
               {stageFeatures.map((feat) => {
                 const supported = engine.supportedTechs.includes(feat.id);
                 const active = selectedTechs.includes(feat.id);
@@ -236,7 +243,7 @@ export const StageConfigModal: React.FC<StageConfigModalProps> = ({
                     disabled={!supported}
                     data-testid={`toggle-tech-${feat.id}`}
                     onClick={() => supported && toggleFeature(feat.id)}
-                    className={`flex flex-col justify-between p-3 text-left transition-colors ${
+                    className={`flex flex-col justify-between p-2.5 text-left transition-colors sm:p-3 ${
                       !supported
                         ? 'cursor-not-allowed border-2 border-slate-800 bg-[#0d0f16] opacity-55'
                         : active
@@ -275,7 +282,7 @@ export const StageConfigModal: React.FC<StageConfigModalProps> = ({
           </div>
 
           {hardwareWarning && (
-            <div className="flex items-start gap-2.5 border-2 border-amber-500/70 bg-amber-950/40 p-3 text-xs text-amber-200">
+            <div className="flex items-start gap-2.5 border-2 border-amber-500/70 bg-amber-950/40 p-2.5 text-xs text-amber-200 sm:p-3">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
               <p>{hardwareWarning}</p>
             </div>
@@ -289,8 +296,8 @@ export const StageConfigModal: React.FC<StageConfigModalProps> = ({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-slate-700 bg-[#171b27] px-5 py-3.5">
-          <div className="flex flex-wrap items-center gap-4 font-mono-num text-xs text-slate-300">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-slate-700 bg-[#171b27] px-3.5 py-2.5 sm:gap-3 sm:px-5 sm:py-3.5">
+          <div className="flex flex-wrap items-center gap-3 font-mono-num text-[11px] text-slate-300 sm:gap-4 sm:text-xs">
             <span>
               Coste extra:{' '}
               <strong className="text-amber-300">
@@ -311,7 +318,7 @@ export const StageConfigModal: React.FC<StageConfigModalProps> = ({
             disabled={insufficientFunds}
             data-testid={`btn-confirmar-etapa-${stageNumber}`}
             onClick={() => onConfirmStage(draft, selectedTechs)}
-            className="retro-btn-primary flex items-center gap-2 px-6 py-2.5 text-sm font-bold whitespace-nowrap disabled:opacity-50"
+            className="retro-btn-primary flex w-full items-center justify-center gap-2 px-4 py-2 text-xs font-bold whitespace-nowrap disabled:opacity-50 sm:w-auto sm:px-6 sm:py-2.5 sm:text-sm"
           >
             <Play className="h-4 w-4" aria-hidden="true" />
             Iniciar Fase {stageNumber} en tiempo real
@@ -321,3 +328,4 @@ export const StageConfigModal: React.FC<StageConfigModalProps> = ({
     </div>
   );
 };
+

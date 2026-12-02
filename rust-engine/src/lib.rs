@@ -881,9 +881,9 @@ fn draw_garage_world(c: &mut Canvas, w: &WorldState, elapsed: f32) {
         c.fill_rect(gdx + 82, gdy + 8 + sy_line * 7, 316, 1, Color::rgb(88, 96, 116));
     }
 
-    // 9. Jugador (si trabaja en PC, posicionado frente al monitor; si camina, posición libre)
+    // 9. Jugador (si trabaja en PC, sentado centrado en la silla frente al monitor; si camina, posición libre)
     let (px, py, pdir) = if w.is_working {
-        (104.0, 82.0, 1u8)
+        (112.0, 99.0, 1u8)
     } else {
         (w.player_x, w.player_y, w.player_dir)
     };

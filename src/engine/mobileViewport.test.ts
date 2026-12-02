@@ -3,7 +3,11 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { detectPhoneViewport } from './mobileViewport';
+import {
+  clampTouchKnobOffset,
+  detectPhoneViewport,
+  resolveTouchPadDirections,
+} from './mobileViewport';
 
 test('detecta teléfono en vertical y recomienda modo horizontal', () => {
   const res = detectPhoneViewport({
@@ -56,3 +60,28 @@ test('no confunde una tableta grande vertical (iPad 768x1024) con un teléfono',
   assert.equal(res.isPhone, false);
   assert.equal(res.shouldRecommendLandscape, false);
 });
+
+test('cruceta táctil respeta zona muerta y resuelve direcciones cardinales y diagonales', () => {
+  assert.deepEqual(resolveTouchPadDirections(3, -4, 8), {
+    up: false,
+    down: false,
+    left: false,
+    right: false,
+  });
+  assert.deepEqual(resolveTouchPadDirections(0, -30, 8), {
+    up: true,
+    down: false,
+    left: false,
+    right: false,
+  });
+  assert.deepEqual(resolveTouchPadDirections(24, 24, 8), {
+    up: false,
+    down: true,
+    left: false,
+    right: true,
+  });
+  const clamped = clampTouchKnobOffset(60, 0, 22);
+  assert.equal(Math.round(clamped.x), 22);
+  assert.equal(Math.round(clamped.y), 0);
+});
+

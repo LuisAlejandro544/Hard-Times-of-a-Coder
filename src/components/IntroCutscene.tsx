@@ -425,14 +425,16 @@ export const IntroCutscene: React.FC<IntroCutsceneProps> = ({
   return (
     <div
       data-testid="intro-cutscene"
-      className="fixed inset-0 z-40 flex items-center justify-center bg-[#090b12]/95 p-3 sm:p-6"
+      className="fixed inset-0 z-40 flex items-center justify-center bg-[#090b12]/95 p-2 sm:p-5"
     >
-      <div className="retro-panel flex max-h-[95vh] w-full max-w-4xl flex-col overflow-y-auto text-[#eef1f7]">
-        {/* Cabecera */}
-        <div className="flex items-center justify-between gap-3 border-b-2 border-slate-700 bg-[#171b27] px-4 py-3 sm:px-6">
-          <div>
-            <span className="text-xs font-semibold text-amber-400">{currentSlide.badge}</span>
-            <h2 className="font-pixel text-lg font-bold text-white sm:text-xl">
+      <div className="retro-panel flex max-h-[94dvh] w-full max-w-4xl flex-col overflow-hidden text-[#eef1f7]">
+        {/* Cabecera compacta */}
+        <div className="flex items-center justify-between gap-2 border-b-2 border-slate-700 bg-[#171b27] px-3 py-2 sm:px-6 sm:py-3">
+          <div className="min-w-0">
+            <span className="block truncate text-[11px] font-semibold text-amber-400 sm:text-xs">
+              {currentSlide.badge}
+            </span>
+            <h2 className="font-pixel truncate text-base font-bold text-white sm:text-xl">
               {currentSlide.title}
             </h2>
           </div>
@@ -443,109 +445,114 @@ export const IntroCutscene: React.FC<IntroCutsceneProps> = ({
               audioSynth.playClick();
               onFinish();
             }}
-            className="retro-btn-secondary flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold whitespace-nowrap"
+            className="retro-btn-secondary flex shrink-0 items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap sm:px-3"
           >
             <FastForward className="h-3.5 w-3.5" aria-hidden="true" />
             Saltar intro
           </button>
         </div>
 
-        {/* Lienzo pixel art 16:9 */}
-        <div className="bg-[#07090f] px-4 pt-4 sm:px-6">
-          <div className="relative mx-auto aspect-video w-full max-w-2xl overflow-hidden border-2 border-slate-700 bg-[#0c101d]">
-            <canvas
-              ref={canvasRef}
-              width={240}
-              height={135}
-              className="pixelated h-full w-full object-cover"
-            />
-            <div className="pointer-events-none absolute right-2.5 bottom-2.5 border border-slate-700 bg-[#0b0e17]/90 px-2 py-0.5 font-mono-num text-[10px] text-amber-300">
-              ESCENA {sceneIndex + 1} / {slides.length}
+        {/* Cuerpo: apilado en vertical/escritorio, en 2 columnas en móvil horizontal */}
+        <div className="grid flex-1 grid-cols-1 overflow-y-auto [@media(max-height:520px)]:grid-cols-12 [@media(max-height:520px)]:items-center">
+          {/* Lienzo pixel art 16:9 */}
+          <div className="bg-[#07090f] px-3 pt-3 sm:px-6 sm:pt-4 [@media(max-height:520px)]:col-span-6 [@media(max-height:520px)]:p-3">
+            <div className="relative mx-auto aspect-video w-full max-w-2xl overflow-hidden border-2 border-slate-700 bg-[#0c101d] [@media(max-height:520px)]:max-h-[62dvh]">
+              <canvas
+                ref={canvasRef}
+                width={240}
+                height={135}
+                className="pixelated h-full w-full object-cover"
+              />
+              <div className="pointer-events-none absolute right-2 bottom-2 border border-slate-700 bg-[#0b0e17]/90 px-2 py-0.5 font-mono-num text-[10px] text-amber-300">
+                ESCENA {sceneIndex + 1} / {slides.length}
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* Narración y controles */}
-        <div className="flex flex-col gap-4 p-4 sm:p-6">
-          <div className="retro-inset min-h-[82px] p-4">
-            <p
-              data-testid="cutscene-narration"
-              className="text-sm leading-relaxed text-slate-100 sm:text-base"
-            >
-              {currentSlide.narration.slice(0, typedChars)}
-              {!isTextComplete && <span className="ml-0.5 inline-block h-4 w-2 bg-amber-400 align-middle" />}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            {/* Indicadores de escena */}
-            <div className="flex items-center gap-1.5">
-              {slides.map((s, idx) => (
-                <button
-                  key={s.badge}
-                  type="button"
-                  aria-label={`Ir a escena ${idx + 1}`}
-                  onClick={() => {
-                    audioSynth.playClick();
-                    setSceneIndex(idx);
-                  }}
-                  className={`h-2.5 transition-all ${
-                    idx === sceneIndex
-                      ? 'w-7 bg-amber-400'
-                      : idx < sceneIndex
-                        ? 'w-3 bg-teal-500'
-                        : 'w-3 bg-slate-700'
-                  }`}
-                />
-              ))}
+          {/* Narración y controles */}
+          <div className="flex flex-col justify-between gap-3 p-3 sm:gap-4 sm:p-6 [@media(max-height:520px)]:col-span-6 [@media(max-height:520px)]:p-3">
+            <div className="retro-inset min-h-[72px] p-3 sm:min-h-[84px] sm:p-4">
+              <p
+                data-testid="cutscene-narration"
+                className="text-xs leading-relaxed text-slate-100 sm:text-base"
+              >
+                {currentSlide.narration.slice(0, typedChars)}
+                {!isTextComplete && (
+                  <span className="ml-0.5 inline-block h-3.5 w-2 bg-amber-400 align-middle sm:h-4" />
+                )}
+              </p>
             </div>
 
-            <div className="flex items-center gap-2">
-              {sceneIndex > 0 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    audioSynth.playClick();
-                    setSceneIndex((s) => s - 1);
-                  }}
-                  className="retro-btn-secondary flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold whitespace-nowrap"
-                >
-                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                  Anterior
-                </button>
-              )}
-
-              {sceneIndex < slides.length - 1 ? (
-                <button
-                  type="button"
-                  data-testid="btn-next-cutscene"
-                  onClick={() => {
-                    if (!isTextComplete) {
-                      setTypedChars(currentSlide.narration.length);
-                    } else {
+            <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+              {/* Indicadores de escena */}
+              <div className="flex items-center gap-1.5">
+                {slides.map((s, idx) => (
+                  <button
+                    key={s.badge}
+                    type="button"
+                    aria-label={`Ir a escena ${idx + 1}`}
+                    onClick={() => {
                       audioSynth.playClick();
-                      setSceneIndex((s) => s + 1);
-                    }
-                  }}
-                  className="retro-btn-primary flex items-center gap-1.5 px-5 py-2 text-sm font-bold whitespace-nowrap"
-                >
-                  {isTextComplete ? 'Siguiente' : 'Completar texto'}
-                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  data-testid="btn-finish-cutscene"
-                  onClick={() => {
-                    audioSynth.playConfirm();
-                    onFinish();
-                  }}
-                  className="retro-btn-primary flex items-center gap-2 px-5 py-2 text-sm font-bold whitespace-nowrap"
-                >
-                  <Play className="h-4 w-4" aria-hidden="true" />
-                  Entrar al garaje
-                </button>
-              )}
+                      setSceneIndex(idx);
+                    }}
+                    className={`h-2 transition-all sm:h-2.5 ${
+                      idx === sceneIndex
+                        ? 'w-6 bg-amber-400 sm:w-7'
+                        : idx < sceneIndex
+                          ? 'w-2.5 bg-teal-500 sm:w-3'
+                          : 'w-2.5 bg-slate-700 sm:w-3'
+                    }`}
+                  />
+                ))}
+              </div>
+
+              <div className="flex items-center gap-2">
+                {sceneIndex > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      audioSynth.playClick();
+                      setSceneIndex((s) => s - 1);
+                    }}
+                    className="retro-btn-secondary flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap sm:px-3.5 sm:py-2"
+                  >
+                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                    Anterior
+                  </button>
+                )}
+
+                {sceneIndex < slides.length - 1 ? (
+                  <button
+                    type="button"
+                    data-testid="btn-next-cutscene"
+                    onClick={() => {
+                      if (!isTextComplete) {
+                        setTypedChars(currentSlide.narration.length);
+                      } else {
+                        audioSynth.playClick();
+                        setSceneIndex((s) => s + 1);
+                      }
+                    }}
+                    className="retro-btn-primary flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold whitespace-nowrap sm:px-5 sm:py-2 sm:text-sm"
+                  >
+                    {isTextComplete ? 'Siguiente' : 'Completar texto'}
+                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    data-testid="btn-finish-cutscene"
+                    onClick={() => {
+                      audioSynth.playConfirm();
+                      onFinish();
+                    }}
+                    className="retro-btn-primary flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold whitespace-nowrap sm:gap-2 sm:px-5 sm:py-2 sm:text-sm"
+                  >
+                    <Play className="h-4 w-4" aria-hidden="true" />
+                    Entrar al garaje
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -553,3 +560,4 @@ export const IntroCutscene: React.FC<IntroCutsceneProps> = ({
     </div>
   );
 };
+

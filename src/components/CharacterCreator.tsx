@@ -154,35 +154,37 @@ export const CharacterCreator: React.FC<CharacterCreatorProps> = ({ onBack, onCo
   return (
     <div
       data-testid="character-creator"
-      className="fixed inset-0 z-30 overflow-y-auto bg-[#11131a] p-4 sm:p-8"
+      className="fixed inset-0 z-30 overflow-y-auto bg-[#11131a] p-2.5 sm:p-6"
     >
       {step === 'IDENTITY' ? (
         <form
           onSubmit={handleIdentityNext}
-          className="retro-panel mx-auto mt-2 flex w-full max-w-3xl flex-col gap-5 p-5 sm:p-7"
+          className="retro-panel mx-auto mt-1 flex w-full max-w-3xl flex-col gap-3.5 p-3.5 sm:mt-2 sm:gap-5 sm:p-7"
         >
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-700/80 pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/80 pb-3 sm:gap-4 sm:pb-4">
             <div>
-              <p className="text-xs font-semibold text-amber-400">Paso 1 de 2 · Nueva partida</p>
-              <h1 className="font-pixel text-2xl font-bold text-white sm:text-3xl">
+              <p className="text-[11px] font-semibold text-amber-400 sm:text-xs">
+                Paso 1 de 2 · Nueva partida
+              </p>
+              <h1 className="font-pixel text-xl font-bold text-white sm:text-3xl">
                 Funda tu empresa en 1993
               </h1>
             </div>
             <button
               type="button"
               onClick={onBack}
-              className="retro-btn-secondary flex items-center gap-2 px-4 py-2 text-sm font-semibold whitespace-nowrap"
+              className="retro-btn-secondary flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold whitespace-nowrap sm:gap-2 sm:px-4 sm:py-2 sm:text-sm"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               Volver
             </button>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
             <div>
               <label
                 htmlFor="studio-name"
-                className="flex items-center gap-2 text-sm font-semibold text-slate-200"
+                className="flex items-center gap-1.5 text-xs font-semibold text-slate-200 sm:gap-2 sm:text-sm"
               >
                 <Building2 className="h-4 w-4 text-amber-400" aria-hidden="true" />
                 ¿Qué nombre quieres ponerle a tu empresa?
@@ -197,14 +199,14 @@ export const CharacterCreator: React.FC<CharacterCreatorProps> = ({ onBack, onCo
                   setError(null);
                   setStudioName(e.target.value);
                 }}
-                className="mt-2 w-full border-2 border-slate-700 bg-[#0e1017] px-3.5 py-2.5 text-base text-white focus:border-amber-500 focus:outline-none"
+                className="mt-1.5 w-full border-2 border-slate-700 bg-[#0e1017] px-3 py-2 text-sm text-white focus:border-amber-500 focus:outline-none sm:mt-2 sm:px-3.5 sm:py-2.5 sm:text-base"
               />
             </div>
 
             <div>
               <label
                 htmlFor="dev-name"
-                className="flex items-center gap-2 text-sm font-semibold text-slate-200"
+                className="flex items-center gap-1.5 text-xs font-semibold text-slate-200 sm:gap-2 sm:text-sm"
               >
                 <User className="h-4 w-4 text-teal-400" aria-hidden="true" />
                 ¿Cómo se llama tu jugador?
@@ -219,16 +221,16 @@ export const CharacterCreator: React.FC<CharacterCreatorProps> = ({ onBack, onCo
                   setError(null);
                   setDeveloperName(e.target.value);
                 }}
-                className="mt-2 w-full border-2 border-slate-700 bg-[#0e1017] px-3.5 py-2.5 text-base text-white focus:border-amber-500 focus:outline-none"
+                className="mt-1.5 w-full border-2 border-slate-700 bg-[#0e1017] px-3 py-2 text-sm text-white focus:border-amber-500 focus:outline-none sm:mt-2 sm:px-3.5 sm:py-2.5 sm:text-base"
               />
             </div>
           </div>
 
           <div>
-            <span className="block text-sm font-semibold text-slate-200">
+            <span className="block text-xs font-semibold text-slate-200 sm:text-sm">
               Especialidad inicial del fundador
             </span>
-            <div className="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            <div className="mt-1.5 grid grid-cols-1 gap-2 sm:mt-2 sm:grid-cols-3 sm:gap-2.5">
               {(Object.keys(SPECIALTIES) as SpecialtyId[]).map((id) => {
                 const sp = SPECIALTIES[id];
                 const active = specialty === id;
@@ -254,17 +256,17 @@ export const CharacterCreator: React.FC<CharacterCreatorProps> = ({ onBack, onCo
           </div>
 
           {/* Reparto de puntos de habilidad iniciales */}
-          <div className="retro-inset space-y-3 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+          <div className="retro-inset space-y-2.5 p-3 sm:space-y-3 sm:p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
               <div className="flex items-center gap-2">
                 <Sliders className="h-4 w-4 text-teal-400" aria-hidden="true" />
-                <span className="text-sm font-bold text-white">
+                <span className="text-xs font-bold text-white sm:text-sm">
                   Estadísticas y Puntos de Habilidad
                 </span>
               </div>
               <span
                 data-testid="skill-points-remaining"
-                className={`font-mono-num border px-2.5 py-0.5 text-xs font-bold ${
+                className={`font-mono-num border px-2 py-0.5 text-[11px] font-bold sm:px-2.5 sm:text-xs ${
                   remainingPoints > 0
                     ? 'border-amber-500/70 bg-amber-950/50 text-amber-300'
                     : 'border-teal-500/70 bg-teal-950/50 text-teal-300'
@@ -274,7 +276,7 @@ export const CharacterCreator: React.FC<CharacterCreatorProps> = ({ onBack, onCo
               </span>
             </div>
 
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 sm:gap-2.5">
               {SKILL_META.map((sk) => {
                 const val = skills[sk.key];
                 const base = SPECIALTIES[specialty].skills[sk.key];
@@ -284,13 +286,13 @@ export const CharacterCreator: React.FC<CharacterCreatorProps> = ({ onBack, onCo
                 return (
                   <div
                     key={sk.key}
-                    className="flex items-center justify-between gap-3 border border-slate-800 bg-[#0d1018] px-3 py-2"
+                    className="flex items-center justify-between gap-2 border border-slate-800 bg-[#0d1018] px-2.5 py-1.5 sm:gap-3 sm:px-3 sm:py-2"
                   >
                     <div className="min-w-0">
                       <p className="text-xs font-bold text-white">{sk.label}</p>
                       <p className="text-[10px] leading-snug text-slate-400">{sk.shortDesc}</p>
                     </div>
-                    <div className="flex shrink-0 items-center gap-1.5">
+                    <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
                       <button
                         type="button"
                         data-testid={`skill-dec-${sk.key}`}
@@ -330,11 +332,11 @@ export const CharacterCreator: React.FC<CharacterCreatorProps> = ({ onBack, onCo
             </p>
           )}
 
-          <div className="flex justify-end border-t border-slate-700/80 pt-4">
+          <div className="flex justify-end border-t border-slate-700/80 pt-3 sm:pt-4">
             <button
               type="submit"
               data-testid="btn-ir-creador-avatar"
-              className="retro-btn-primary flex items-center gap-2 px-6 py-3 text-sm font-bold whitespace-nowrap"
+              className="retro-btn-primary flex w-full items-center justify-center gap-2 px-5 py-2.5 text-sm font-bold whitespace-nowrap sm:w-auto sm:px-6 sm:py-3"
             >
               Siguiente: Crear personaje pixel art
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -342,34 +344,34 @@ export const CharacterCreator: React.FC<CharacterCreatorProps> = ({ onBack, onCo
           </div>
         </form>
       ) : (
-        <div className="retro-panel mx-auto flex w-full max-w-5xl flex-col gap-6 p-6 sm:p-8">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-700/80 pb-4">
-            <div>
-              <p className="text-xs font-semibold text-amber-400">
+        <div className="retro-panel mx-auto flex w-full max-w-5xl flex-col gap-3.5 p-3.5 sm:gap-5 sm:p-7">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/80 pb-3 sm:gap-4 sm:pb-4">
+            <div className="min-w-0">
+              <p className="truncate text-[11px] font-semibold text-amber-400 sm:text-xs">
                 Paso 2 de 2 · {studioName} ({developerName})
               </p>
-              <h1 className="font-pixel text-2xl font-bold text-white sm:text-3xl">
+              <h1 className="font-pixel text-lg font-bold text-white sm:text-3xl">
                 Diseña tu personaje en pixel art
               </h1>
             </div>
             <button
               type="button"
               onClick={() => setStep('IDENTITY')}
-              className="retro-btn-secondary flex items-center gap-2 px-4 py-2 text-sm font-semibold whitespace-nowrap"
+              className="retro-btn-secondary flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold whitespace-nowrap sm:gap-2 sm:px-4 sm:py-2 sm:text-sm"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               Cambiar datos y stats
             </button>
           </div>
 
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-12 sm:gap-6 lg:gap-8">
             {/* Columna izquierda: Vista previa Rust WASM */}
-            <div className="flex flex-col items-center justify-between retro-inset p-5 lg:col-span-5">
+            <div className="retro-inset flex flex-col items-center justify-between p-3 sm:col-span-5 sm:p-4 lg:p-5">
               <div className="w-full text-center">
-                <p className="text-xs font-medium text-slate-400">
+                <p className="text-[11px] font-medium text-slate-400 sm:text-xs">
                   Vista previa en motor Rust WebAssembly
                 </p>
-                <div className="mx-auto mt-3 flex h-64 w-64 items-center justify-center border-2 border-slate-700 bg-[#1a1e2a]">
+                <div className="mx-auto mt-2 flex h-32 w-32 items-center justify-center border-2 border-slate-700 bg-[#1a1e2a] sm:mt-3 sm:h-44 sm:w-44 lg:h-60 lg:w-60">
                   <canvas
                     ref={previewCanvasRef}
                     width={96}
@@ -379,11 +381,11 @@ export const CharacterCreator: React.FC<CharacterCreatorProps> = ({ onBack, onCo
                 </div>
               </div>
 
-              <div className="mt-4 flex w-full flex-wrap items-center justify-center gap-2">
+              <div className="mt-3 flex w-full flex-wrap items-center justify-center gap-1.5 sm:mt-4 sm:gap-2">
                 <button
                   type="button"
                   onClick={() => setPreviewDir((d) => (d + 1) % 4)}
-                  className="retro-btn-secondary flex items-center gap-1.5 px-3 py-2 text-xs font-semibold whitespace-nowrap"
+                  className="retro-btn-secondary flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-semibold whitespace-nowrap sm:gap-1.5 sm:px-3 sm:py-2 sm:text-xs"
                 >
                   <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
                   Girar vista
@@ -391,14 +393,14 @@ export const CharacterCreator: React.FC<CharacterCreatorProps> = ({ onBack, onCo
                 <button
                   type="button"
                   onClick={() => setWalkingPreview((w) => !w)}
-                  className="retro-btn-secondary px-3 py-2 text-xs font-semibold whitespace-nowrap"
+                  className="retro-btn-secondary px-2.5 py-1.5 text-[11px] font-semibold whitespace-nowrap sm:px-3 sm:py-2 sm:text-xs"
                 >
-                  {walkingPreview ? 'Animación: Caminar' : 'Animación: Quieto'}
+                  {walkingPreview ? 'Caminar' : 'Quieto'}
                 </button>
                 <button
                   type="button"
                   onClick={randomize}
-                  className="retro-btn-secondary flex items-center gap-1.5 px-3 py-2 text-xs font-semibold whitespace-nowrap"
+                  className="retro-btn-secondary flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-semibold whitespace-nowrap sm:gap-1.5 sm:px-3 sm:py-2 sm:text-xs"
                 >
                   <Shuffle className="h-3.5 w-3.5" aria-hidden="true" />
                   Aleatorio
@@ -407,20 +409,20 @@ export const CharacterCreator: React.FC<CharacterCreatorProps> = ({ onBack, onCo
             </div>
 
             {/* Columna derecha: Personalización pixel art */}
-            <div className="flex flex-col justify-between gap-5 lg:col-span-7">
-              <div className="space-y-4">
+            <div className="flex flex-col justify-between gap-4 sm:col-span-7">
+              <div className="space-y-3 sm:space-y-4">
                 <div>
                   <span className="text-xs font-semibold text-slate-300">
                     Tono de piel · {SKIN_LABELS[appearance.skin]}
                   </span>
-                  <div className="mt-2 flex flex-wrap gap-2">
+                  <div className="mt-1.5 flex flex-wrap gap-1.5 sm:mt-2 sm:gap-2">
                     {SKIN_HEX.map((hex, i) => (
                       <button
                         key={hex}
                         type="button"
                         aria-label={`Piel ${SKIN_LABELS[i]}`}
                         onClick={() => setAppearance({ ...appearance, skin: i })}
-                        className={`h-8 w-8 border-2 transition-transform ${
+                        className={`h-7 w-7 border-2 transition-transform sm:h-8 sm:w-8 ${
                           appearance.skin === i
                             ? 'scale-110 border-amber-400'
                             : 'border-slate-700 hover:border-slate-500'

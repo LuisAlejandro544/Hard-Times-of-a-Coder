@@ -59,24 +59,24 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         {/* Acciones principales del menú */}
         <nav
           aria-label="Menú principal"
-          className="mt-8 flex max-w-sm flex-col gap-3 [@media(max-height:480px)]:mt-3 [@media(max-height:480px)]:gap-2"
+          className="mt-6 flex max-w-sm flex-col gap-2.5 sm:mt-8 sm:gap-3 [@media(max-height:480px)]:mt-3 [@media(max-height:480px)]:gap-2"
         >
           <button
             type="button"
             disabled={!savedGame}
             onClick={onContinue}
-            className={`flex items-center justify-between px-5 py-3.5 text-left font-semibold whitespace-nowrap ${
+            className={`flex items-center justify-between gap-2 px-3.5 py-2.5 text-left font-semibold sm:px-5 sm:py-3.5 [@media(max-height:480px)]:py-2 ${
               savedGame
                 ? 'retro-btn-primary'
                 : 'cursor-not-allowed border-2 border-slate-800 bg-slate-900/70 text-slate-500'
             }`}
           >
-            <span className="flex items-center gap-3 text-base">
-              <FolderOpen className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <span className="flex shrink-0 items-center gap-2.5 text-sm sm:gap-3 sm:text-base">
+              <FolderOpen className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" aria-hidden="true" />
               Continuar partida
             </span>
             {savedGame ? (
-              <span className="font-mono-num text-xs opacity-90">
+              <span className="font-mono-num min-w-0 truncate text-[11px] opacity-90 sm:text-xs">
                 {savedGame.studioName} · ${savedGame.cash}
               </span>
             ) : (
@@ -85,7 +85,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           </button>
 
           {savedGame && (
-            <p className="px-1 text-xs text-slate-400">
+            <p className="px-1 text-[11px] text-slate-400 sm:text-xs">
               Último guardado: {savedGame.developerName} ·{' '}
               {formatCalendarDate(savedGame.year, savedGame.month, savedGame.day, savedGame.totalDays)} ·{' '}
               {savedGame.releasedGames.length} juegos publicados
@@ -96,27 +96,27 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             type="button"
             data-start="true"
             onClick={onNewGame}
-            className={`flex items-center justify-between px-5 py-3.5 text-left text-base font-semibold whitespace-nowrap ${
+            className={`flex items-center justify-between gap-2 px-3.5 py-2.5 text-left text-sm font-semibold sm:px-5 sm:py-3.5 sm:text-base [@media(max-height:480px)]:py-2 ${
               savedGame ? 'retro-btn-secondary' : 'retro-btn-primary'
             }`}
           >
-            <span className="flex items-center gap-3">
-              <Play className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <span className="flex items-center gap-2.5 sm:gap-3">
+              <Play className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" aria-hidden="true" />
               Nueva partida
             </span>
-            <span className="text-xs opacity-80">Crear personaje</span>
+            <span className="text-[11px] opacity-80 sm:text-xs">Crear personaje</span>
           </button>
 
           <button
             type="button"
             onClick={onOpenSettings}
-            className="retro-btn-secondary flex items-center justify-between px-5 py-3.5 text-left text-base font-semibold whitespace-nowrap"
+            className="retro-btn-secondary flex items-center justify-between gap-2 px-3.5 py-2.5 text-left text-sm font-semibold sm:px-5 sm:py-3.5 sm:text-base [@media(max-height:480px)]:py-2"
           >
-            <span className="flex items-center gap-3">
-              <Settings className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <span className="flex items-center gap-2.5 sm:gap-3">
+              <Settings className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" aria-hidden="true" />
               Configuraciones
             </span>
-            <span className="text-xs text-slate-400">Audio y pantalla</span>
+            <span className="text-[11px] text-slate-400 sm:text-xs">Audio y pantalla</span>
           </button>
         </nav>
       </div>

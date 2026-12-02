@@ -12,12 +12,16 @@ import React, { useMemo, useState } from 'react';
 import {
   BarChart3,
   Check,
+  ChevronRight,
   Cpu,
   Download,
   Gamepad2,
   Globe,
   History,
+  Layers,
   Lock,
+  Monitor,
+  Package,
   Play,
   Sparkles,
   Trophy,
@@ -45,6 +49,7 @@ import {
   type ThemeId,
 } from '../types/game';
 import { CompetitionPanel } from './CompetitionPanel';
+import { ProjectPickerModal, type ProjectPickerCategory } from './ProjectPickerModal';
 
 export type PcTab = 'HOME' | 'CREATE_GAME' | 'ENGINES' | 'COMPETITION' | 'HISTORY' | 'MARKET';
 
@@ -90,6 +95,7 @@ export const PcWorkstationModal: React.FC<PcWorkstationModalProps> = ({
   const [theme, setTheme] = useState<ThemeId>('scifi');
   const [engineId, setEngineId] = useState<EngineId>(ownedEngines[0] ?? 'nucleo_garaje');
   const [distributionChannel] = useState<DistributionChannelId>('disquete_tienda');
+  const [activePicker, setActivePicker] = useState<ProjectPickerCategory | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [browserMsg, setBrowserMsg] = useState<string | null>(null);
   const [expandedGameId, setExpandedGameId] = useState<string | null>(null);
@@ -129,19 +135,22 @@ export const PcWorkstationModal: React.FC<PcWorkstationModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="pc-modal-title"
-      className="fixed inset-0 z-40 flex items-center justify-center bg-black/75 p-3 sm:p-6"
+      className="fixed inset-0 z-40 flex items-center justify-center bg-black/75 p-2 sm:p-5"
     >
-      <div className="retro-panel flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden text-[#eef1f7]">
-        {/* Cabecera estilo sistema operativo 1993 */}
-        <div className="flex flex-col gap-3 border-b-2 border-slate-700 bg-[#171b27] px-4 py-3.5 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <Cpu className="h-5 w-5 shrink-0 text-teal-400" aria-hidden="true" />
-              <div>
-                <h2 id="pc-modal-title" className="font-pixel text-lg font-bold text-white sm:text-xl">
-                  Estación de Trabajo · {game.studioName}
+      <div className="retro-panel flex max-h-[94dvh] w-full max-w-5xl flex-col overflow-hidden text-[#eef1f7]">
+        {/* Cabecera compacta estilo sistema operativo 1993 */}
+        <div className="flex flex-col gap-2 border-b-2 border-slate-700 bg-[#171b27] px-3 py-2 sm:px-5 sm:py-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+              <Cpu className="h-4 w-4 shrink-0 text-teal-400 sm:h-5 sm:w-5" aria-hidden="true" />
+              <div className="min-w-0">
+                <h2
+                  id="pc-modal-title"
+                  className="font-pixel truncate text-sm font-bold text-white sm:text-xl"
+                >
+                  Estación · {game.studioName}
                 </h2>
-                <p className="text-xs text-slate-400">
+                <p className="text-[11px] text-slate-400 sm:text-xs">
                   Fondos:{' '}
                   <span className="font-mono-num font-semibold text-amber-300">
                     ${game.cash.toLocaleString('es-ES')}
@@ -157,18 +166,21 @@ export const PcWorkstationModal: React.FC<PcWorkstationModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Salir de la PC"
-              className="retro-btn-secondary shrink-0 p-2 lg:hidden"
+              className="retro-btn-secondary shrink-0 p-1.5 sm:p-2 lg:hidden"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
 
           <div className="flex items-center gap-2">
-            <nav aria-label="Secciones de la PC" className="flex flex-wrap items-center gap-1.5">
+            <nav
+              aria-label="Secciones de la PC"
+              className="no-scrollbar flex flex-1 items-center gap-1 overflow-x-auto pb-0.5 sm:gap-1.5"
+            >
               <button
                 type="button"
                 onClick={() => setTab('HOME')}
-                className={`px-3 py-1.5 text-xs font-semibold whitespace-nowrap ${
+                className={`px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap sm:px-3 sm:py-1.5 sm:text-xs ${
                   tab === 'HOME' || tab === 'CREATE_GAME'
                     ? 'retro-btn-primary'
                     : 'retro-btn-secondary'
@@ -183,43 +195,43 @@ export const PcWorkstationModal: React.FC<PcWorkstationModalProps> = ({
                   setBrowserMsg(null);
                   setTab('ENGINES');
                 }}
-                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold whitespace-nowrap ${
+                className={`flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-xs ${
                   tab === 'ENGINES' ? 'retro-btn-primary' : 'retro-btn-secondary'
                 }`}
               >
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                <Download className="h-3 w-3 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
                 Motores ({ownedEngines.length})
               </button>
               <button
                 type="button"
                 data-testid="tab-competencia"
                 onClick={() => setTab('COMPETITION')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold whitespace-nowrap ${
+                className={`flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-xs ${
                   tab === 'COMPETITION' ? 'retro-btn-primary' : 'retro-btn-secondary'
                 }`}
               >
-                <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
+                <Trophy className="h-3 w-3 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
                 Competencia
               </button>
               <button
                 type="button"
                 data-testid="tab-historial"
                 onClick={() => setTab('HISTORY')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold whitespace-nowrap ${
+                className={`flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-xs ${
                   tab === 'HISTORY' ? 'retro-btn-primary' : 'retro-btn-secondary'
                 }`}
               >
-                <History className="h-3.5 w-3.5" aria-hidden="true" />
+                <History className="h-3 w-3 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
                 Historial ({game.releasedGames.length})
               </button>
               <button
                 type="button"
                 onClick={() => setTab('MARKET')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold whitespace-nowrap ${
+                className={`flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-xs ${
                   tab === 'MARKET' ? 'retro-btn-primary' : 'retro-btn-secondary'
                 }`}
               >
-                <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
+                <BarChart3 className="h-3 w-3 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
                 Mercado
               </button>
             </nav>
@@ -235,20 +247,20 @@ export const PcWorkstationModal: React.FC<PcWorkstationModalProps> = ({
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-5 sm:p-6">
+        <div className="flex-1 overflow-y-auto p-3 sm:p-5">
           {/* VISTA INICIAL: CREAR JUEGO vs CREAR WEB (PRÓXIMAMENTE) */}
           {tab === 'HOME' && (
-            <div className="space-y-6">
+            <div className="space-y-4 sm:space-y-5">
               <div>
-                <h3 className="font-pixel text-2xl font-bold text-amber-400">
+                <h3 className="font-pixel text-lg font-bold text-amber-400 sm:text-2xl">
                   ¿Qué deseas producir hoy?
                 </h3>
-                <p className="mt-1 text-sm text-slate-300">
+                <p className="mt-0.5 text-xs text-slate-300 sm:text-sm">
                   Elige una línea de producción en tu estación PC-DOS / Gobodore 64.
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
                 <button
                   type="button"
                   data-testid="btn-crear-juego"
@@ -256,7 +268,7 @@ export const PcWorkstationModal: React.FC<PcWorkstationModalProps> = ({
                     setFormError(null);
                     setTab('CREATE_GAME');
                   }}
-                  className="retro-inset group flex flex-col justify-between border-2 border-amber-500/70 p-5 text-left transition-colors hover:border-amber-400 hover:bg-[#1a1f2d]"
+                  className="retro-inset group flex flex-col justify-between border-2 border-amber-500/70 p-3.5 text-left transition-colors hover:border-amber-400 hover:bg-[#1a1f2d] sm:p-5"
                 >
                   <div>
                     <div className="flex items-center justify-between">
@@ -463,14 +475,16 @@ export const PcWorkstationModal: React.FC<PcWorkstationModalProps> = ({
           {/* COMPETENCIA Y NOTICIAS HISTÓRICAS */}
           {tab === 'COMPETITION' && <CompetitionPanel game={game} />}
 
-          {/* CONCEPTO INICIAL DEL JUEGO */}
+          {/* CONCEPTO INICIAL DEL JUEGO POR SELECTORES MODULARES */}
           {tab === 'CREATE_GAME' && (
-            <div className="space-y-6">
-              <div className="flex items-center justify-between">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between gap-2">
                 <div>
-                  <p className="text-xs font-semibold text-amber-400">Nuevo proyecto</p>
-                  <h3 className="font-pixel text-2xl font-bold text-white">
-                    Concepto, Alcance, Plataforma y Género
+                  <p className="text-[11px] font-semibold text-amber-400 sm:text-xs">
+                    Nuevo proyecto · Editor modular
+                  </p>
+                  <h3 className="font-pixel text-lg font-bold text-white sm:text-2xl">
+                    Configurar videojuego
                   </h3>
                 </div>
                 <button
@@ -483,10 +497,13 @@ export const PcWorkstationModal: React.FC<PcWorkstationModalProps> = ({
               </div>
 
               <div>
-                <label htmlFor="game-title-input" className="block text-xs font-semibold text-slate-300">
+                <label
+                  htmlFor="game-title-input"
+                  className="block text-xs font-semibold text-slate-300"
+                >
                   Título del videojuego
                 </label>
-                <div className="mt-1.5 flex gap-2">
+                <div className="mt-1 flex gap-2">
                   <input
                     id="game-title-input"
                     type="text"
@@ -515,230 +532,171 @@ export const PcWorkstationModal: React.FC<PcWorkstationModalProps> = ({
                 </div>
               </div>
 
-              {/* Selección de Alcance: Indie vs Pequeño */}
+              {/* Tarjetas de selección que abren su sub-modal dedicado */}
               <div>
-                <span className="block text-xs font-semibold text-slate-300">
-                  Tamaño / Alcance del proyecto
+                <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  Pulsa cada bloque para elegir en su ventana dedicada
                 </span>
-                <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  {(Object.keys(GAME_SCOPES) as GameScopeId[]).map((sid) => {
-                    const sc = GAME_SCOPES[sid];
-                    const selected = scope === sid;
-                    return (
-                      <button
-                        key={sid}
-                        type="button"
-                        data-testid={`select-scope-${sid}`}
-                        onClick={() => setScope(sid)}
-                        className={`p-4 text-left transition-colors ${
-                          selected
-                            ? 'border-2 border-amber-400 bg-amber-500/15'
-                            : 'border-2 border-slate-700 bg-[#12151e] hover:border-slate-500'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-pixel text-base font-bold text-white">
-                            {sc.name}
-                          </span>
-                          <span className="font-mono-num text-xs font-bold text-teal-300">
-                            Coste {Math.round(sc.costMultiplier * 100)}% · Potencial{' '}
-                            {Math.round(sc.salesCeilingMultiplier * 100)}%
-                          </span>
-                        </div>
-                        <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
-                          {sc.tagline}
-                        </p>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div>
-                <span className="block text-xs font-semibold text-slate-300">
-                  Plataforma objetivo
-                </span>
-                <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  {(Object.keys(PLATFORMS) as PlatformId[]).map((pid) => {
-                    const p = PLATFORMS[pid];
-                    const selected = platform === pid;
-                    const platCost = getProjectStartCost(pid, scope);
-                    const liveShare = game.platformShares?.[pid] ?? p.marketShare;
-                    const delta = game.platformShareDelta?.[pid] ?? 0;
-                    return (
-                      <button
-                        key={pid}
-                        type="button"
-                        onClick={() => setPlatform(pid)}
-                        className={`p-4 text-left transition-colors ${
-                          selected
-                            ? 'border-2 border-amber-400 bg-amber-500/15'
-                            : 'border-2 border-slate-700 bg-[#12151e] hover:border-slate-500'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-pixel text-base font-bold text-white">
-                            {p.name}
-                          </span>
-                          <span className="font-mono-num text-xs font-bold text-amber-300">
-                            Coste ${platCost}
-                          </span>
-                        </div>
-                        <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-xs">
-                          <span className="text-teal-300">{p.cpuRam}</span>
-                          <span className="font-mono-num font-semibold text-slate-200">
-                            Cuota {liveShare.toFixed(1)}%
-                            {delta !== 0 && (
-                              <span
-                                className={`ml-1 ${
-                                  delta > 0 ? 'text-teal-300' : 'text-red-300'
-                                }`}
-                              >
-                                ({delta > 0 ? '+' : ''}
-                                {delta.toFixed(1)}%)
-                              </span>
-                            )}
-                          </span>
-                        </div>
-                        <p className="mt-2 text-xs leading-relaxed text-slate-300">
-                          {p.description}
-                        </p>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div>
-                <span className="block text-xs font-semibold text-slate-300">Género</span>
-                <div className="mt-2 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                  {(Object.keys(GENRES) as GenreId[]).map((gid) => {
-                    const g = GENRES[gid];
-                    const selected = genre === gid;
-                    return (
-                      <button
-                        key={gid}
-                        type="button"
-                        onClick={() => setGenre(gid)}
-                        className={`p-3 text-left transition-colors ${
-                          selected
-                            ? 'border-2 border-amber-400 bg-amber-500/15'
-                            : 'border-2 border-slate-700 bg-[#12151e] hover:border-slate-500'
-                        }`}
-                      >
-                        <p className="text-sm font-bold text-white">{g.name}</p>
-                        <p className="mt-1 text-[11px] leading-snug text-slate-400">
-                          {g.summary}
-                        </p>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div>
-                <span className="block text-xs font-semibold text-slate-300">Temática</span>
-                <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                  {(Object.keys(THEMES) as ThemeId[]).map((tid) => {
-                    const t = THEMES[tid];
-                    const selected = theme === tid;
-                    return (
-                      <button
-                        key={tid}
-                        type="button"
-                        onClick={() => setTheme(tid)}
-                        className={`px-3 py-2 text-xs font-semibold whitespace-nowrap ${
-                          selected
-                            ? 'border-2 border-teal-400 bg-teal-500/20 text-teal-100'
-                            : 'border-2 border-slate-700 bg-[#12151e] text-slate-300 hover:border-slate-500'
-                        }`}
-                      >
-                        {t.name}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="block text-xs font-semibold text-slate-300">
-                    Motor de desarrollo (instalados en disco)
-                  </span>
+                <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 sm:gap-3">
+                  {/* Alcance */}
                   <button
                     type="button"
-                    onClick={() => setTab('ENGINES')}
-                    className="text-xs font-semibold text-teal-300 hover:underline"
+                    data-testid="picker-scope"
+                    onClick={() => setActivePicker('scope')}
+                    className="retro-inset group flex items-center justify-between gap-2 border-2 border-amber-500/60 p-3 text-left transition-colors hover:border-amber-400 hover:bg-[#1a1f2d]"
                   >
-                    Descargar otros motores →
+                    <div className="min-w-0">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-amber-400">
+                        <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+                        Alcance
+                      </span>
+                      <p className="font-pixel truncate text-base font-bold text-white">
+                        {GAME_SCOPES[scope].name}
+                      </p>
+                      <p className="font-mono-num truncate text-[11px] text-teal-300">
+                        Coste {Math.round(GAME_SCOPES[scope].costMultiplier * 100)}% · Pot.{' '}
+                        {Math.round(GAME_SCOPES[scope].salesCeilingMultiplier * 100)}%
+                      </p>
+                    </div>
+                    <ChevronRight
+                      className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-amber-300"
+                      aria-hidden="true"
+                    />
                   </button>
-                </div>
-                <div className="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                  {ownedEngines.map((eid) => {
-                    const eng = ENGINES[eid];
-                    if (!eng) return null;
-                    const selected = engineId === eid;
-                    return (
-                      <button
-                        key={eid}
-                        type="button"
-                        data-testid={`select-engine-${eid}`}
-                        onClick={() => setEngineId(eid)}
-                        className={`p-3 text-left transition-colors ${
-                          selected
-                            ? 'border-2 border-teal-400 bg-teal-500/15'
-                            : 'border-2 border-slate-700 bg-[#12151e] hover:border-slate-500'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-pixel text-sm font-bold text-white">
-                            {eng.name}
-                          </span>
-                          <span className="font-mono-num text-[11px] text-teal-300">
-                            {eng.supportedTechs.length} módulos
-                          </span>
-                        </div>
-                        <p className="mt-1 text-[11px] leading-snug text-slate-400">
-                          {eng.tagline}
-                        </p>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
 
-              {/* Hueco extensible de canales de distribución de la época */}
-              <div>
-                <span className="block text-xs font-semibold text-slate-300">
-                  Canal de distribución (arquitectura extensible de ventas)
-                </span>
-                <div className="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-                  {(Object.keys(DISTRIBUTION_CHANNELS) as DistributionChannelId[]).map((cid) => {
-                    const ch = DISTRIBUTION_CHANNELS[cid];
-                    const selected = distributionChannel === cid;
-                    return (
-                      <div
-                        key={cid}
-                        className={`p-3 text-xs ${
-                          !ch.unlocked
-                            ? 'border-2 border-slate-800 bg-[#0d0f16] opacity-60'
-                            : selected
-                              ? 'border-2 border-teal-400 bg-teal-500/15'
-                              : 'border-2 border-slate-700 bg-[#12151e]'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-1">
-                          <span className="font-bold text-white">{ch.name}</span>
-                          {!ch.unlocked && (
-                            <Lock className="h-3 w-3 shrink-0 text-slate-400" aria-hidden="true" />
-                          )}
-                        </div>
-                        <p className="mt-1 text-[11px] leading-snug text-slate-400">
-                          {ch.description}
-                        </p>
-                      </div>
-                    );
-                  })}
+                  {/* Plataforma */}
+                  <button
+                    type="button"
+                    data-testid="picker-platform"
+                    onClick={() => setActivePicker('platform')}
+                    className="retro-inset group flex items-center justify-between gap-2 border-2 border-teal-500/60 p-3 text-left transition-colors hover:border-teal-400 hover:bg-[#17212b]"
+                  >
+                    <div className="min-w-0">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-teal-300">
+                        <Monitor className="h-3.5 w-3.5" aria-hidden="true" />
+                        Plataforma
+                      </span>
+                      <p className="font-pixel truncate text-base font-bold text-white">
+                        {PLATFORMS[platform].name}
+                      </p>
+                      <p className="font-mono-num truncate text-[11px] text-amber-300">
+                        Cuota{' '}
+                        {(
+                          game.platformShares?.[platform] ?? PLATFORMS[platform].marketShare
+                        ).toFixed(1)}
+                        % · ${startCost}
+                      </p>
+                    </div>
+                    <ChevronRight
+                      className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-teal-300"
+                      aria-hidden="true"
+                    />
+                  </button>
+
+                  {/* Género */}
+                  <button
+                    type="button"
+                    data-testid="picker-genre"
+                    onClick={() => setActivePicker('genre')}
+                    className="retro-inset group flex items-center justify-between gap-2 border-2 border-amber-500/60 p-3 text-left transition-colors hover:border-amber-400 hover:bg-[#1a1f2d]"
+                  >
+                    <div className="min-w-0">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-amber-400">
+                        <Gamepad2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        Género
+                      </span>
+                      <p className="font-pixel truncate text-base font-bold text-white">
+                        {GENRES[genre].name}
+                      </p>
+                      <p className="truncate text-[11px] text-slate-400">
+                        {GENRES[genre].summary}
+                      </p>
+                    </div>
+                    <ChevronRight
+                      className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-amber-300"
+                      aria-hidden="true"
+                    />
+                  </button>
+
+                  {/* Temática */}
+                  <button
+                    type="button"
+                    data-testid="picker-theme"
+                    onClick={() => setActivePicker('theme')}
+                    className="retro-inset group flex items-center justify-between gap-2 border-2 border-teal-500/60 p-3 text-left transition-colors hover:border-teal-400 hover:bg-[#17212b]"
+                  >
+                    <div className="min-w-0">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-teal-300">
+                        <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                        Temática
+                      </span>
+                      <p className="font-pixel truncate text-base font-bold text-white">
+                        {THEMES[theme].name}
+                      </p>
+                      <p className="truncate text-[11px] text-slate-400">
+                        Ambientación del juego
+                      </p>
+                    </div>
+                    <ChevronRight
+                      className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-teal-300"
+                      aria-hidden="true"
+                    />
+                  </button>
+
+                  {/* Motor */}
+                  <button
+                    type="button"
+                    data-testid="picker-engine"
+                    onClick={() => setActivePicker('engine')}
+                    className="retro-inset group flex items-center justify-between gap-2 border-2 border-slate-600 p-3 text-left transition-colors hover:border-teal-400 hover:bg-[#17212b]"
+                  >
+                    <div className="min-w-0">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-teal-300">
+                        <Wrench className="h-3.5 w-3.5" aria-hidden="true" />
+                        Motor
+                      </span>
+                      <p className="font-pixel truncate text-base font-bold text-white">
+                        {(ENGINES[engineId] ?? ENGINES.nucleo_garaje).name}
+                      </p>
+                      <p className="font-mono-num truncate text-[11px] text-slate-300">
+                        {(ENGINES[engineId] ?? ENGINES.nucleo_garaje).supportedTechs.length} módulos ·
+                        Ritmo{' '}
+                        {Math.round(
+                          (ENGINES[engineId] ?? ENGINES.nucleo_garaje).speedMultiplier * 100,
+                        )}
+                        %
+                      </p>
+                    </div>
+                    <ChevronRight
+                      className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-teal-300"
+                      aria-hidden="true"
+                    />
+                  </button>
+
+                  {/* Canal de distribución */}
+                  <button
+                    type="button"
+                    data-testid="picker-channel"
+                    onClick={() => setActivePicker('channel')}
+                    className="retro-inset group flex items-center justify-between gap-2 border-2 border-slate-600 p-3 text-left transition-colors hover:border-slate-400 hover:bg-[#1a1f2d]"
+                  >
+                    <div className="min-w-0">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-300">
+                        <Package className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
+                        Distribución
+                      </span>
+                      <p className="font-pixel truncate text-base font-bold text-white">
+                        {DISTRIBUTION_CHANNELS[distributionChannel].name}
+                      </p>
+                      <p className="truncate text-[11px] text-slate-400">
+                        Formato físico de lanzamiento
+                      </p>
+                    </div>
+                    <ChevronRight
+                      className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
+                  </button>
                 </div>
               </div>
 
@@ -748,16 +706,15 @@ export const PcWorkstationModal: React.FC<PcWorkstationModalProps> = ({
                 </p>
               )}
 
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-700/80 pt-4">
-                <p className="text-xs text-slate-400">
-                  Las 3 fases no tienen semanas fijas: su duración depende de complejidad y tu
-                  Velocidad.
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-700/80 pt-3">
+                <p className="text-[11px] text-slate-400 sm:text-xs">
+                  Las 3 fases dependen de la complejidad del proyecto y tu Velocidad.
                 </p>
                 <button
                   type="button"
                   data-testid="btn-confirmar-desarrollo"
                   onClick={handleLaunchDev}
-                  className="retro-btn-primary flex items-center gap-2 px-6 py-2.5 text-sm font-bold whitespace-nowrap"
+                  className="retro-btn-primary flex w-full items-center justify-center gap-2 px-5 py-2.5 text-sm font-bold whitespace-nowrap sm:w-auto"
                 >
                   <Play className="h-4 w-4" aria-hidden="true" />
                   Comenzar Fase 1 (-${startCost})
@@ -1159,6 +1116,29 @@ export const PcWorkstationModal: React.FC<PcWorkstationModalProps> = ({
           )}
         </div>
       </div>
+
+      {activePicker && (
+        <ProjectPickerModal
+          category={activePicker}
+          game={game}
+          scope={scope}
+          platform={platform}
+          genre={genre}
+          theme={theme}
+          engineId={engineId}
+          distributionChannel={distributionChannel}
+          onSelectScope={setScope}
+          onSelectPlatform={setPlatform}
+          onSelectGenre={setGenre}
+          onSelectTheme={setTheme}
+          onSelectEngine={setEngineId}
+          onOpenEngineBrowser={() => {
+            setBrowserMsg(null);
+            setTab('ENGINES');
+          }}
+          onClose={() => setActivePicker(null)}
+        />
+      )}
     </div>
   );
 };

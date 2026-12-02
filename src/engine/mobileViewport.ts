@@ -208,3 +208,52 @@ export async function exitFullscreenMode(): Promise<void> {
     // Ignorar si el navegador no soporta unlock
   }
 }
+
+export interface TouchPadDirections {
+  up: boolean;
+  down: boolean;
+  left: boolean;
+  right: boolean;
+}
+
+/**
+ * Convierte un desplazamiento táctil (dx, dy) respecto al centro de la cruceta
+ * en las 4 banderas cardinales, permitiendo diagonales suaves y zona muerta central.
+ */
+export function resolveTouchPadDirections(
+  dx: number,
+  dy: number,
+  deadZone = 8,
+): TouchPadDirections {
+  const dist = Math.hypot(dx, dy);
+  if (dist < deadZone || dist === 0) {
+    return { up: false, down: false, left: false, right: false };
+  }
+  const nx = dx / dist;
+  const ny = dy / dist;
+  // cos(67.5°) ≈ 0.3827: permite 8 direcciones limpias al deslizar el pulgar
+  const threshold = 0.38;
+  return {
+    up: ny < -threshold,
+    down: ny > threshold,
+    left: nx < -threshold,
+    right: nx > threshold,
+  };
+}
+
+/**
+ * Limita el desplazamiento visual del indicador táctil dentro de un radio máximo.
+ */
+export function clampTouchKnobOffset(
+  dx: number,
+  dy: number,
+  maxRadius: number,
+): { x: number; y: number } {
+  const dist = Math.hypot(dx, dy);
+  if (dist <= maxRadius || dist === 0) {
+    return { x: dx, y: dy };
+  }
+  const ratio = maxRadius / dist;
+  return { x: dx * ratio, y: dy * ratio };
+}
+

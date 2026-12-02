@@ -25,10 +25,11 @@ npm run dev
 | Estudios competidores, hitos históricos y lanzamientos | `src/engine/competitors.ts` |
 | Logotipos SVG de los competidores | `src/components/CompetitorLogo.tsx` |
 | Habilidades, duración de fases por Velocidad, calendario real y cobro semanal | `src/engine/gameLogic.ts` |
-| Detección de teléfono, giro horizontal y pantalla completa | `src/engine/mobileViewport.ts` y `src/components/MobileOrientationModal.tsx` |
+| Detección de teléfono, pantalla completa y pad táctil continuo | `src/engine/mobileViewport.ts`, `src/components/GarageHud.tsx` y `src/components/MobileOrientationModal.tsx` |
 | Reparto de puntos de habilidad o creador pixel art | `src/components/CharacterCreator.tsx` |
 | Cinemática pixel art de introducción (lore) | `src/components/IntroCutscene.tsx` |
-| Alcance Indie/Pequeño, motores Red 93, competencia, historial y gráfica de mercado | `src/components/PcWorkstationModal.tsx` y `src/components/CompetitionPanel.tsx` |
+| Editor principal de PC, Red 93, competencia, historial y mercado | `src/components/PcWorkstationModal.tsx` y `src/components/CompetitionPanel.tsx` |
+| Sub-modales dedicados (Alcance, Plataforma, Género, Tema, Motor, Canal) | `src/components/ProjectPickerModal.tsx` |
 | Selección de porcentajes y tecnologías por fase | `src/components/StageConfigModal.tsx` |
 | Panel en vivo frente a la PC | `src/components/ActiveDevOverlay.tsx` |
 | Orquestación general y bucles `rAF` / tiempo real | `src/App.tsx` |

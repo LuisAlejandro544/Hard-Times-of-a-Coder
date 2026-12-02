@@ -38,19 +38,19 @@ export const MobileOrientationModal: React.FC<MobileOrientationModalProps> = ({
       aria-modal="true"
       aria-labelledby="mobile-orient-title"
       data-testid="mobile-orientation-modal"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-2 sm:p-4"
     >
-      <div className="retro-panel w-full max-w-md p-5 text-[#eef1f7]">
-        <div className="flex items-start justify-between gap-3 border-b border-slate-700/80 pb-3.5">
+      <div className="retro-panel max-h-[94dvh] w-full max-w-md overflow-y-auto p-3.5 text-[#eef1f7] sm:p-5">
+        <div className="flex items-start justify-between gap-2.5 border-b border-slate-700/80 pb-3 sm:gap-3 sm:pb-3.5">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center border-2 border-amber-500/60 bg-amber-500/15 text-amber-300">
-              <Smartphone className="h-5 w-5 rotate-90" aria-hidden="true" />
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center border-2 border-amber-500/60 bg-amber-500/15 text-amber-300 sm:h-10 sm:w-10">
+              <Smartphone className="h-4 w-4 rotate-90 sm:h-5 sm:w-5" aria-hidden="true" />
             </div>
             <div>
-              <h2 id="mobile-orient-title" className="font-pixel text-xl font-bold text-amber-400">
+              <h2 id="mobile-orient-title" className="font-pixel text-lg font-bold text-amber-400 sm:text-xl">
                 Modo horizontal recomendado
               </h2>
-              <p className="text-xs text-slate-400">Experiencia optimizada para teléfono</p>
+              <p className="text-[11px] text-slate-400 sm:text-xs">Experiencia optimizada para teléfono</p>
             </div>
           </div>
 
@@ -58,7 +58,7 @@ export const MobileOrientationModal: React.FC<MobileOrientationModalProps> = ({
             type="button"
             onClick={onDismiss}
             aria-label="Cerrar recomendación horizontal"
-            className="retro-btn-secondary p-2"
+            className="retro-btn-secondary p-1.5 sm:p-2"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>

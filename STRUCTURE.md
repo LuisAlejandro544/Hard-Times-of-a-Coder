@@ -20,11 +20,11 @@ Descripción completa del árbol de archivos del proyecto y la responsabilidad d
 │
 ├── rust-engine/
 │   └── src/
-│       └── lib.rs              # Motor pixel art 2D en Rust (framebuffer 384x216, avatar 96x96, box art 64x80, AABB)
+│       └── lib.rs              # Motor pixel art 2D en Rust (framebuffer 384x216, avatar 96x96, box art 64x80, silla sentada (112,99) y AABB)
 │
 └── src/
     ├── main.tsx                # Montaje raíz de React
-    ├── index.css               # Estilos globales Tailwind v4 y clases retro (`retro-panel`, `pixelated`)
+    ├── index.css               # Estilos globales Tailwind v4, clases retro (`retro-panel`, `pixelated`) y `.no-scrollbar`
     ├── App.tsx                 # Orquestador de pantallas, cinemática, bucle 60 Hz sobre canvas WASM y reloj en tiempo real
     │
     ├── types/
@@ -39,25 +39,26 @@ Descripción completa del árbol de archivos del proyecto y la responsabilidad d
     │   ├── marketShare.ts      # Simulación orgánica por semilla de cuota de mercado entre PC-DOS 386 y Gobodore 64
     │   ├── competitors.ts      # 6 estudios rivales ficticios, eventos históricos por fecha real y lanzamientos periódicos
     │   ├── gameLogic.ts        # Lógica pura: reparto de habilidades, duración de fases por complejidad/Velocidad, calendario real y cobro semanal
-    │   ├── mobileViewport.ts   # Detección de teléfono móvil, pantalla completa (`navigationUI: 'hide'`) y bloqueo a horizontal
+    │   ├── mobileViewport.ts   # Detección móvil, pantalla completa/horizontal y matemática del pad táctil continuo (`resolveTouchPadDirections`)
     │   ├── storage.ts          # Lectura/escritura de partidas (v5 retrocompatible con v4) y ajustes en `localStorage`
     │   ├── audioSynth.ts       # Sintetizador Web Audio para tecleo, café, descanso, confirmaciones y fanfarrias
     │   ├── gameLogic.test.ts   # Pruebas unitarias de habilidades, fases, calendario real, cuotas dinámicas, ventas y competencia
     │   ├── luaVm.test.ts       # Pruebas unitarias de determinismo, longevidad, cuotas dinámicas y ventas diarias en Lua WASM
-    │   └── mobileViewport.test.ts # Pruebas unitarias de detección de teléfono vertical/horizontal vs escritorio/tableta
+    │   └── mobileViewport.test.ts # Pruebas unitarias de detección móvil y dirección/zona muerta del pad táctil
     │
     └── components/
         ├── LoadingScreen.tsx       # Pantalla de carga inicial y transición al garaje
-        ├── TitleScreen.tsx         # Menú principal (Continuar partida, Nueva partida, Configuraciones)
+        ├── TitleScreen.tsx         # Menú principal compacto (Continuar partida, Nueva partida, Configuraciones)
         ├── MobileOrientationModal.tsx # Aviso en teléfonos verticales con botón de giro a horizontal y pantalla completa
-        ├── CharacterCreator.tsx    # Paso 1: nombres, especialidad y reparto de puntos de habilidad; Paso 2: avatar Rust WASM
-        ├── IntroCutscene.tsx       # Cinemática pixel art de 4 escenas sobre canvas 240x135 narrando el lore inicial
-        ├── GarageHud.tsx           # HUD superior (fecha completa, fondos, energía, barra diaria de ventas, botón fullscreen móvil), `[E]` y cruceta táctil
+        ├── CharacterCreator.tsx    # Paso 1: nombres, especialidad y 8 puntos; Paso 2: avatar Rust WASM adaptado a móvil y escritorio
+        ├── IntroCutscene.tsx       # Cinemática pixel art de 4 escenas (2 columnas en móvil horizontal) narrando el lore inicial
+        ├── GarageHud.tsx           # HUD superior compacto, barra diaria de ventas, `[E]` y pad táctil circular continuo de 8 direcciones
         ├── CompetitorLogo.tsx      # Logotipos SVG propios para los 6 estudios competidores ficticios
         ├── CompetitionPanel.tsx    # Pestaña modular de Competencia, rankings, hitos históricos y boletín de noticias
-        ├── PcWorkstationModal.tsx  # Estación de PC: Crear juego (Indie/Pequeño + canales), Motores Red 93, Competencia, Historial y Mercado
+        ├── ProjectPickerModal.tsx  # Sub-modales dedicados para elegir Alcance, Plataforma, Género, Temática, Motor y Canal
+        ├── PcWorkstationModal.tsx  # Estación de PC: selector modular de juegos, Motores Red 93, Competencia, Historial y Mercado
         ├── StageConfigModal.tsx    # Asignación de porcentajes por fase (100%), módulos y estimación dinámica en días
-        ├── ActiveDevOverlay.tsx    # Panel en vivo frente a la PC: fecha real, días de fase, Velocidad, Diseño/Tec, descanso y velocidades
+        ├── ActiveDevOverlay.tsx    # Panel en vivo compacto (no solapa HUD ni personaje sentado): fase, Velocidad, Diseño/Tec, descanso y velocidades
         ├── ReviewResultsModal.tsx  # Informe de estreno en tiendas con carátula Rust WASM, potencial diario, vida estimada y 4 críticas
         ├── SettingsModal.tsx       # Ajustes de volumen, silencio, scanlines CRT, pantalla completa, controles táctiles y borrado de guardado
         └── StationModals.tsx       # Modales de Sofá (siesta 1 día / descanso 3 días), Pizarra, Pausa y Bancarrota

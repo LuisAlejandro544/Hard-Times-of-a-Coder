@@ -22,15 +22,15 @@ El núcleo gráfico, la física de colisiones del garaje y las carátulas pixel 
    - Paso 2: Personalización en vivo del avatar pixel art renderizado por Rust WASM (piel, peinado, prenda, pantalón, accesorios y rotación en 4 direcciones).
 3. **Cinemática Pixel Art de Introducción (Lore)**:
    - Al confirmar una nueva partida se reproduce una cinemática animada en 4 escenas pixel art protagonizada por tu propio avatar: el sueño nocturno aprendiendo a programar, el sacrificio para reunir los `$2.400` iniciales, los gigantes rivales del sector y la apertura de tu garaje en 1993.
-4. **Calendario Real en Tiempo Real y Cuota de Mercado Dinámica**:
+4. **Calendario Real en Tiempo Real, Garaje Vivo y Cuota de Mercado Dinámica**:
    - El tiempo avanza continuamente en tiempo real mostrando **día de la semana, fecha, mes, año y hora** (`Lun 01 Mar 1993 · 09:00`).
    - Cada partida genera una **cuota de mercado única y evolutiva** entre **PC (MS-DOS 386)** y **Gobodore 64** (`src/engine/marketShare.ts`), influida por la transición tecnológica de los años 90, ciclos propios de cada partida y el impacto de lanzamientos exitosos, con gráfica histórica mensual en la pestaña **Mercado**.
-   - Movimiento libre con `WASD` / `Flechas` (o D-pad táctil en móvil) con colisión deslizante sobre 4 estaciones (`E`): **PC**, **Sofá**, **Cafetera** y **Pizarra**.
+   - Movimiento libre con `WASD` / `Flechas` (o **cruceta circular continua de 8 direcciones** con seguimiento táctil en móvil) y colisión deslizante sobre 4 estaciones (`E`): **PC**, **Sofá**, **Cafetera** y **Pizarra**. Al programar, el desarrollador se sienta centrado directamente en la silla giratoria frente al monitor.
 5. **Navegación dentro de la PC · Descarga de Motores (Red 93)**:
    - Catálogo estilo BBS 1993 (`bbs://silicio.93/repositorio-motores`) para **descargar motores de desarrollo** gratuitos y comerciales (*Núcleo Garaje 1.0*, *SidCore 64 SceneKit*, *ModoX Turbo 2D*, *QuestScript 93*, *VektorLab Pro 93*).
-6. **Creación de Proyectos (Indie / Pequeño) y Fases por Complejidad y Velocidad**:
-   - En **Crear juego** puedes elegir el tamaño del proyecto (**Juego Indie** vs **Juego Pequeño**), plataforma (con su cuota activa), género, tema, motor y canal de distribución (con huecos extensibles para futuras modalidades de venta). **Crear web** sigue marcado como *Próximamente*.
-   - **Fase 1 (Núcleo y Código)**, **Fase 2 (Mundo y Sistemas)** y **Fase 3 (Visual y Pulido)** **no dependen de semanas fijas**: su duración en días depende de la complejidad del alcance, el motor elegido, las tecnologías de 1993 añadidas y tu estadística de **Velocidad**.
+6. **Creación Modular de Proyectos (`ProjectPickerModal`) y Fases por Complejidad y Velocidad**:
+   - En **Crear juego**, cada parámetro (**Alcance**, **Plataforma**, **Género**, **Temática**, **Motor** y **Distribución**) se muestra como una tarjeta compacta que abre su **sub-modal dedicado** (`ProjectPickerModal.tsx`), al estilo de editores de motores clásicos, facilitando elegir con comodidad tanto en PC como en teléfonos. **Crear web** sigue marcado como *Próximamente*.
+   - **Fase 1 (Núcleo y Código)**, **Fase 2 (Mundo y Sistemas)** y **Fase 3 (Visual y Pulido)** **no dependen de semanas fijas**: su duración en días depende de la complejidad del alcance (`Indie` / `Pequeño`), el motor elegido, las tecnologías de 1993 añadidas y tu estadística de **Velocidad**.
    - **Fase QA**: Depura errores en tiempo real a un ritmo marcado por **Arreglo de bugs** y **Programación**.
 7. **Competencia con Logotipos Propios y Noticias Históricas**:
    - 6 estudios rivales ficticios inspirados en la era (*Idéntico Software*, *Brújula Studio*, *Ventisca Digital*, *Rana Cibernética*, *Mente Maestra 64* y *Simulacro Labs*), cada uno con logotipo SVG propio, lanzamientos periódicos y **sucesos históricos por fecha real** (ej. *Asalto en Marte 3D* en Dic 1993) que generan tendencias de mercado.
@@ -60,9 +60,11 @@ La aplicación queda disponible en `http://localhost:3000`.
 | `npm run build` | Genera la compilación de producción en `dist/` |
 | `npx tsx --test src/engine/gameLogic.test.ts src/engine/luaVm.test.ts src/engine/mobileViewport.test.ts` | Ejecuta la suite de pruebas unitarias de lógica, competencia, Lua WASM y detección móvil |
 
-## Experiencia Móvil (Modo Horizontal y Pantalla Completa)
+## Experiencia Móvil (Modo Horizontal, Interfaz Compacta y Control Táctil)
 
 - Al abrir el juego desde un teléfono en vertical, se muestra una recomendación automática (**Modo horizontal recomendado**) con un botón para activar **pantalla completa** (ocultando la barra de navegación mediante `navigationUI: 'hide'`) y solicitar **orientación horizontal (`landscape`)**.
+- Toda la interfaz (HUD, `ActiveDevOverlay`, cinemática `IntroCutscene` en 2 columnas horizontales, creador de personaje, modales de estación y editor de juego) está adaptada con escalado compacto tanto para **móvil horizontal** como para **móvil vertical**, evitando solapamientos y recortes.
+- La cruceta táctil usa un pad circular continuo de **8 direcciones** (`resolveTouchPadDirections`) con seguimiento suave del dedo y botón de acción contextual `[E]` separado para jugar cómodamente sin teclado físico.
 - También puedes alternar pantalla completa y modo horizontal en cualquier momento desde **Configuraciones** o mediante el botón superior del HUD en teléfonos.
 
 ## Despliegue Manual en Cloudflare Pages (GitHub Actions)
