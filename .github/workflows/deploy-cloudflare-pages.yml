@@ -32,8 +32,9 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Instalar Rust 1.100.1 con soporte WebAssembly
-        uses: dtolnay/rust-toolchain@1.100.1
+        uses: dtolnay/rust-toolchain@master
         with:
+          toolchain: '1.100.1'
           targets: wasm32-unknown-unknown
 
       - name: Instalar Lua (última versión 5.5)
