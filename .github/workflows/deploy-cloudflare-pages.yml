@@ -1,9 +1,11 @@
 # Workflow de compilación y despliegue manual de Hard Times of a Coder en Cloudflare Pages.
 # Se ejecuta únicamente de forma manual (workflow_dispatch) para:
 # 1. Descargar todo el repositorio.
-# 2. Instalar Rust (target wasm32-unknown-unknown) y compilar rust-engine/src/lib.rs -> public/wasm/garage_engine.wasm.
-# 3. Instalar dependencias Node, sincronizar glue.wasm, correr pruebas unitarias, verificar tipos y compilar dist/.
-# 4. Subir dist/ a Cloudflare Pages mediante cloudflare/wrangler-action@v4.
+# 2. Instalar Rust 1.100.1 (edición 2024, target wasm32-unknown-unknown) y Lua última versión (5.5).
+# 3. Instalar dependencias con Bun (respetando bun.lock) sobre Node.js 22.
+# 4. Compilar rust-engine/src/lib.rs -> public/wasm/garage_engine.wasm, validar el script Lua y sincronizar glue.wasm.
+# 5. Ejecutar pruebas unitarias, verificación de tipos y build de producción (dist/).
+# 6. Crear el proyecto en Cloudflare Pages si aún no existe y publicar dist/ bajo `hard-times-of-a-coder`.
 
 name: Compilar y publicar en Cloudflare Pages
 
@@ -11,8 +13,9 @@ on:
   workflow_dispatch:
     inputs:
       project_name:
-        description: 'Nombre del proyecto en Cloudflare Pages (opcional si ya configuraste CLOUDFLARE_PROJECT_NAME en Secrets)'
+        description: 'Nombre del proyecto en Cloudflare Pages (ya configurado por defecto)'
         required: false
+        default: 'hard-times-of-a-coder'
         type: string
 
 permissions:
@@ -21,17 +24,22 @@ permissions:
 
 jobs:
   build_and_deploy:
-    name: Compilar WASM + Web y subir a Cloudflare Pages
+    name: Compilar WASM (Rust + Lua) + Web y subir a Cloudflare Pages
     runs-on: ubuntu-latest
 
     steps:
       - name: Descargar proyecto completo
         uses: actions/checkout@v4
 
-      - name: Instalar Rust estable con soporte WebAssembly
-        uses: dtolnay/rust-toolchain@stable
+      - name: Instalar Rust 1.100.1 con soporte WebAssembly
+        uses: dtolnay/rust-toolchain@1.100.1
         with:
           targets: wasm32-unknown-unknown
+
+      - name: Instalar Lua (última versión 5.5)
+        uses: leafo/gh-actions-lua@v13
+        with:
+          luaVersion: '5.5'
 
       - name: Configurar Node.js 22
         uses: actions/setup-node@v4
@@ -51,11 +59,14 @@ jobs:
             bun install
           fi
 
-      - name: Compilar motor pixel art Rust WASM y sincronizar Lua WASM
+      - name: Compilar motor pixel art Rust WASM, validar Lua y sincronizar Lua WASM
         run: |
+          rustc --version
+          lua -v
           mkdir -p public/wasm
           cp node_modules/wasmoon/dist/glue.wasm public/wasm/glue.wasm
           rustc --edition 2024 --crate-type cdylib -O --target wasm32-unknown-unknown rust-engine/src/lib.rs -o public/wasm/garage_engine.wasm
+          npx tsx -e "import { TYCOON_LUA_SCRIPT } from './src/lua/tycoonRules.lua.ts'; process.stdout.write(TYCOON_LUA_SCRIPT);" | lua -e "assert(load(io.read('*a'), 'tycoonRules.lua'))"
           ls -lh public/wasm
 
       - name: Ejecutar pruebas unitarias
@@ -66,7 +77,7 @@ jobs:
           npm run lint
           npm run build
 
-      - name: Validar Secrets y resolver nombre del proyecto
+      - name: Validar credenciales y resolver nombre del proyecto
         id: cf-config
         shell: bash
         env:
@@ -83,12 +94,30 @@ jobs:
             echo "::error::Falta el secret CLOUDFLARE_ACCOUNT_ID en GitHub Secrets."
             exit 1
           fi
-          PROJECT="${INPUT_PROJECT:-$SECRET_PROJECT}"
-          if [ -z "$PROJECT" ]; then
-            echo "::error::Falta el nombre del proyecto. Configura el secret CLOUDFLARE_PROJECT_NAME o escríbelo al lanzar el workflow manualmente."
-            exit 1
-          fi
+          PROJECT="${INPUT_PROJECT:-${SECRET_PROJECT:-hard-times-of-a-coder}}"
+          echo "Proyecto Cloudflare Pages seleccionado: $PROJECT"
           echo "project_name=$PROJECT" >> "$GITHUB_OUTPUT"
+
+      - name: Asegurar proyecto en Cloudflare Pages
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PROJECT_NAME: ${{ steps.cf-config.outputs.project_name }}
+          PROD_BRANCH: ${{ github.ref_name }}
+        run: |
+          set +e
+          CREATE_OUT=$(npx --yes wrangler@latest pages project create "$PROJECT_NAME" --production-branch="$PROD_BRANCH" 2>&1)
+          CREATE_RC=$?
+          set -e
+          echo "$CREATE_OUT"
+          if [ "$CREATE_RC" -ne 0 ]; then
+            if echo "$CREATE_OUT" | grep -qiE "already exists|8000002"; then
+              echo "El proyecto '$PROJECT_NAME' ya existe en Cloudflare Pages. Continuando..."
+            else
+              exit "$CREATE_RC"
+            fi
+          fi
 
       - name: Subir dist/ a Cloudflare Pages
         uses: cloudflare/wrangler-action@v4

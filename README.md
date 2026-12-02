@@ -69,12 +69,12 @@ La aplicación queda disponible en `http://localhost:3000`.
 
 El repositorio incluye el workflow **estrictamente manual** `.github/workflows/deploy-cloudflare-pages.yml` (`workflow_dispatch`):
 
-1. Descarga todo el repositorio, instala Rust (`wasm32-unknown-unknown`), Node.js 22 y Bun (`bun install --frozen-lockfile` usando `bun.lock`).
-2. Compila `rust-engine/src/lib.rs` -> `public/wasm/garage_engine.wasm` y sincroniza `glue.wasm` desde `wasmoon`.
+1. Descarga todo el repositorio, instala **Rust `1.100.1`** (`wasm32-unknown-unknown`), **Lua `5.5`** (última versión estable), **Node.js 22** y **Bun** (`bun install --frozen-lockfile` usando `bun.lock`).
+2. Compila `rust-engine/src/lib.rs` -> `public/wasm/garage_engine.wasm`, valida el script Lua con Lua 5.5 y sincroniza `glue.wasm` desde `wasmoon`.
 3. Ejecuta las pruebas unitarias, `npm run lint` y `npm run build`.
-4. Publica `dist/` en **Cloudflare Pages** mediante `cloudflare/wrangler-action@v4`.
+4. Crea automáticamente el proyecto `hard-times-of-a-coder` en Cloudflare Pages (si no existe todavía) y publica `dist/` mediante `cloudflare/wrangler-action@v4`.
 
-Requiere configurar en **GitHub Secrets** (`Settings -> Secrets and variables -> Actions`):
+Solo necesitas configurar en **GitHub Secrets** (`Settings -> Secrets and variables -> Actions`):
 - `CLOUDFLARE_API_TOKEN` (permiso *Account -> Cloudflare Pages -> Edit*). Puedes generarlo en 1 clic usando esta [plantilla pre-rellenada de token en Cloudflare](https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=%5B%7B%22key%22%3A%22pages%22%2C%22type%22%3A%22edit%22%7D%5D&accountId=%2A&zoneId=all&name=Hard%20Times%20Pages%20Deploy).
 - `CLOUDFLARE_ACCOUNT_ID`
-- `CLOUDFLARE_PROJECT_NAME` (opcional si prefieres escribirlo al ejecutar manualmente el workflow)
+- *(Opcional)* `CLOUDFLARE_PROJECT_NAME`: si no existe, el workflow usa automáticamente `hard-times-of-a-coder`.

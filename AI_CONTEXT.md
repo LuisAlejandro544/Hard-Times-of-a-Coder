@@ -34,4 +34,4 @@ Simulador hardcore de desarrollo de videojuegos ambientado en **1993+** (PC MS-D
 
 6. **Experiencia Móvil (Horizontal y Pantalla Completa) y Despliegue Manual**:
    - `src/engine/mobileViewport.ts` detecta teléfonos en vertical y horizontal (`detectPhoneViewport`) sin afectar escritorios o tabletas grandes. En vertical muestra `MobileOrientationModal.tsx` con botón para activar pantalla completa (`navigationUI: 'hide'`) y orientación `landscape`, además de acceso rápido en `GarageHud.tsx` y `SettingsModal.tsx`.
-   - `.github/workflows/deploy-cloudflare-pages.yml` está configurado exclusivamente con `workflow_dispatch` (activación manual obligatoria): recompila `garage_engine.wasm`, sincroniza `glue.wasm`, corre tests y `lint`, compila `dist/` y despliega en Cloudflare Pages.
+   - `.github/workflows/deploy-cloudflare-pages.yml` está configurado exclusivamente con `workflow_dispatch` (activación manual obligatoria): instala Rust `1.100.1` + Lua `5.5` + Bun/Node 22, recompila `garage_engine.wasm`, valida el script Lua, sincroniza `glue.wasm`, corre tests y `lint`, compila `dist/`, crea/usa `hard-times-of-a-coder` por defecto y despliega en Cloudflare Pages.
